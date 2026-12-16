@@ -1,0 +1,90 @@
+{
+  "template_version": 1,
+  "status_values": ["PASS", "FAIL", "NOT_TESTED", "BLOCKED", "NOT_APPLICABLE"],
+  "repository": {
+    "url": null,
+    "branch": "main",
+    "commit_sha": null,
+    "source_frozen_baseline": "c5b0e8f8e1340c50ba5078faa651e10ba7f6265d"
+  },
+  "workflow": {
+    "workflow_id": null,
+    "run_id": null,
+    "run_attempt": null,
+    "run_url": null,
+    "event": null,
+    "timestamp_utc": null
+  },
+  "runner": {
+    "os": null,
+    "arch": null,
+    "image": null,
+    "shell": null,
+    "shell_version": null,
+    "rust_version": null
+  },
+  "jobs": [
+    {
+      "platform": "windows-x86_64",
+      "status": "NOT_TESTED",
+      "steps": {
+        "format": "NOT_TESTED",
+        "clippy": "NOT_TESTED",
+        "unit_tests": "NOT_TESTED",
+        "integration_tests": "NOT_TESTED",
+        "certify": "NOT_TESTED",
+        "sdk_packaging": "NOT_TESTED",
+        "sbom_generation": "NOT_TESTED",
+        "sbom_validation": "NOT_TESTED",
+        "identity_binding": "NOT_TESTED"
+      },
+      "test_counts": {"unit_passed": null, "integration_passed": null, "failed": null},
+      "failure_classification": null
+    },
+    {
+      "platform": "linux-x86_64",
+      "status": "NOT_TESTED",
+      "steps": {
+        "format": "NOT_TESTED",
+        "clippy": "NOT_TESTED",
+        "unit_tests": "NOT_TESTED",
+        "integration_tests": "NOT_TESTED",
+        "certify": "NOT_TESTED",
+        "sdk_packaging": "NOT_TESTED",
+        "sbom_generation": "NOT_TESTED",
+        "sbom_validation": "NOT_TESTED",
+        "identity_binding": "NOT_TESTED"
+      },
+      "test_counts": {"unit_passed": null, "integration_passed": null, "failed": null},
+      "failure_classification": null
+    },
+    {
+      "platform": "macos",
+      "status": "NOT_TESTED",
+      "steps": {
+        "format": "NOT_TESTED",
+        "clippy": "NOT_TESTED",
+        "unit_tests": "NOT_TESTED",
+        "integration_tests": "NOT_TESTED",
+        "certify": "NOT_TESTED",
+        "sdk_packaging": "NOT_TESTED",
+        "sbom_generation": "NOT_TESTED",
+        "sbom_validation": "NOT_TESTED",
+        "identity_binding": "NOT_TESTED"
+      },
+      "test_counts": {"unit_passed": null, "integration_passed": null, "failed": null},
+      "failure_classification": null
+    }
+  ],
+  "artifacts": [
+    {"name": null, "platform": null, "sha256": null, "size_bytes": null, "sbom_digest_sha256": null}
+  ],
+  "provenance": {
+    "attestation_requested": false,
+    "attestation_attached": "NOT_TESTED",
+    "attestation_verified": "NOT_TESTED",
+    "sbom_official_schema_validation": "NOT_TESTED"
+  },
+  "log_references": [],
+  "notes": "Template only — fill from actual run artifacts; never hand-edit results."
+}

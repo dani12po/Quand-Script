@@ -1,0 +1,7 @@
+fn main():
+    mut s: Int = 0
+    mut i: Int = 1
+    while i <= 200000:
+        s = s + i
+        i = i + 1
+    print(s)

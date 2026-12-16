@@ -1,0 +1,64 @@
+# Rust build artifacts
+/target/
+*.pdb
+
+# Quand local caches and generated artifacts
+.quand-cache/
+/.quand/
+*.qbuild
+
+# Build outputs
+/build/
+/dist/
+
+# Locally generated binaries and libraries
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.a
+*.lib
+
+# Temporary files and logs
+*.tmp
+*.temp
+*.log
+*.profraw
+*.profdata
+*.core
+*.dump
+
+# Test outputs
+/coverage/
+/test-results/
+/test-output/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE files
+.idea/
+.vscode/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Distribution archives (local only)
+*.zip
+
+# AI agent prompts and internal archives (kept locally, not published)
+/prompts/
+/archive/
+/QUAND_UPGRADE_PACK_V2/
+
+# Internal development progress tracking (local only)
+/PROGRESS.md
+/PROGRESS_V2.md
+/QUAND_DEVELOPMENT_PROGRESS.md
+/m.md

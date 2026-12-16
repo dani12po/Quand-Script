@@ -1,0 +1,29 @@
+# cargo-deny policy for Quand Script.
+# Allowlist derived from the actual dependency tree (cargo deny list,
+# 2026-12-15). LGPL-2.1-or-later is scoped to the single transitive
+# crate that carries it (r-efi, pulled in by the Rust standard runtime
+# dependencies); it is not a direct dependency of Quand.
+
+[licenses]
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-1-Clause",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+[[licenses.exceptions]]
+allow = ["LGPL-2.1-or-later"]
+name = "r-efi"
+version = "*"
+
+[bans]
+multiple-versions = "warn"

@@ -1,0 +1,1486 @@
+{
+  "baseline": "c5b0e8f8e1340c50ba5078faa651e10ba7f6265d",
+  "bundle_file_count": 246,
+  "meta_files_not_self_hashing": [
+    "docs/production/NEW_REPOSITORY_SOURCE_MANIFEST.json",
+    "docs/production/NEW_REPOSITORY_SOURCE_SHA256SUMS"
+  ],
+  "files": [
+    {
+      "path": ".cargo/config.toml",
+      "size": 416,
+      "sha256": "3c2933908ae75936493e18d7226669eed60b3b93fef4d6888e8836b048f77b6f",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "size": 624,
+      "sha256": "908f460d9516506bc317f7eac8d8e49e4e32df8ebf9f5c4f684226e3399a52b4",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": ".github/workflows/cross-platform-certification.yml",
+      "size": 7661,
+      "sha256": "17f370530cbfec2e8617ccc64f734e0a4fda2ba9428fdfc4671d0d4ce66a7db6",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "size": 6721,
+      "sha256": "e9617ee31a3a84ac4112299c5e3f99336ff793ebbb98d7f5db0460aadf75429b",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": ".gitignore",
+      "size": 782,
+      "sha256": "162bab9fcce0a57c8226b5bc885dd6230efe75ef4349bf8aee9958fb42c4317a",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "bench/fib25.qd",
+      "size": 122,
+      "sha256": "2ce6dd895eeaec6010134a46080906003f0f7a5e792a9ef940751c0fd3188d79",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "bench/fib25.rs",
+      "size": 145,
+      "sha256": "c1b92c719499473b65505bfa2fc1027492ced7d96cb625154199ea5dd776a53a",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "bench/loop.qd",
+      "size": 121,
+      "sha256": "61ad975403e957f7f846d3162060bf70e66529b55e1cf2c18a876fee33a8e61e",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "bench/loop.rs",
+      "size": 147,
+      "sha256": "2a73b6c0590c9ed2ccc5db1e2bd6c18cf352733232f42c3994dea9a54e3c4765",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "Cargo.lock",
+      "size": 32622,
+      "sha256": "08a8bdb11cc2cdbbf6b42f9f7abf18ac4ca09b44eb04c01d32a6b2ee6553f4b4",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "Cargo.toml",
+      "size": 863,
+      "sha256": "53bb208f0e85802385fd95e534162a27884f68d25f9b4240591477d1528473a2",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "crates/quand/runtime/native_rt.c",
+      "size": 528,
+      "sha256": "d7ff8e0c2be965b2d217375c12ee714590ae16d05489d76a41512248dea4e67b",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/ast.rs",
+      "size": 5043,
+      "sha256": "ee333e807713def595209a4da5c7fab9bdfc4540493413b161b850cff49d0e42",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/build.rs",
+      "size": 12406,
+      "sha256": "80cf85174ae6386d929efce62dc3adedc5764b2fff1bf716258d8ee8788d215d",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/checker.rs",
+      "size": 41506,
+      "sha256": "2a92c740465d716e3a7c9ebea33d19bac45a551af035c109af57cb43641debb3",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/cranelift_backend.rs",
+      "size": 24403,
+      "sha256": "2286d1de2dd06dddaf8b48b8eae0b1c312f1e120550656ad3db2bf3450b50739",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/diag.rs",
+      "size": 5294,
+      "sha256": "8bb3f7ae1ee00e696a4b66dfe2b891eaede28e2d6240f09ab9f3e55e2e5b9a15",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/ext.rs",
+      "size": 6337,
+      "sha256": "9d5ae06cc3b7072934a81d21ddba16e88007f5f8f7385598a21c009204a42420",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/fmt.rs",
+      "size": 6965,
+      "sha256": "b249d2d05b2eb1df2fc1e8059f513fa6f8d557128a4254b206b591346511e061",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/installer.rs",
+      "size": 43038,
+      "sha256": "8c964fac73e49be2c53671060fc18ff326d02f1ee33183f82cba3626066ecb01",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/interp.rs",
+      "size": 37601,
+      "sha256": "6b5cc90e4857dfcf18a937c38caf94475cd15536f2637e2dcce903c325d39a68",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/ir.rs",
+      "size": 21448,
+      "sha256": "ea29f2c0086f3174d2405d1f265878dc5407e4824e67dc764a690b5cdd95c4d6",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/irinterp.rs",
+      "size": 7653,
+      "sha256": "9ee2111ac2836046ac96a8ed75abb8dbb69f4a23ec840396cf86013c3f60a9a3",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/lexer.rs",
+      "size": 15908,
+      "sha256": "ca71251aad809269f52e891dd63b56e17e7420aa99f5e6de8540c535f2a9fcf0",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/lower.rs",
+      "size": 17185,
+      "sha256": "32b97995dbfbcc4230f6bd83821ff3675354d48de248c46e43318033817e3d98",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/main.rs",
+      "size": 45283,
+      "sha256": "11af471510bc42b1b48146d4d2f50bdef987cac83861640021f3e73e8e0e7221",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/parser.rs",
+      "size": 24198,
+      "sha256": "fe270e3d0c3d9a1537260562c4f96a756fdcbcfff2238468332ca1064f7d3328",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/pkg.rs",
+      "size": 7369,
+      "sha256": "a4cc8f9b73c836a531a434ca4420a3e71695be3d2bc1bc1f065b5d7672173360",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/pq.rs",
+      "size": 3606,
+      "sha256": "8464dac16e87964028eb9ae4740daa6fbfb01c19e8ae3f1d07e8937ce884d25d",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "crates/quand/src/trust.rs",
+      "size": 29921,
+      "sha256": "80e07582a69c04e40160d8cd553269087c66cf0a8ffd40149dc4615afe1cd66f",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "deny.toml",
+      "size": 677,
+      "sha256": "92e43502cedc7e3c44501d1bc5612fcca6e6e29a1f303899d5dd12a4472d3248",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/architecture/compiler.md",
+      "size": 983,
+      "sha256": "062b8234831f1a5b3a2cf45327cce894452acb998cb12ee90a43c46a00186c90",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/COMPILER_PIPELINE_V2.md",
+      "size": 2146,
+      "sha256": "5f090acb16347732cdcf41bbb2c8e7a5e67a2ef6b9ee87dcfe983e0707923f9d",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/cranelift-backend.md",
+      "size": 2100,
+      "sha256": "65d0c9410401e4dc0651d67de1435cada66d806ee5f43444913eec18f850ff4f",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/DIAGNOSTIC_SYSTEM.md",
+      "size": 2223,
+      "sha256": "43e789c705718bac5c7d8e2d39f22b39e26bf82acef77cbd1bc89577242810af",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/ir-design.md",
+      "size": 3167,
+      "sha256": "0c598e806777af86c9aea086a7402305ade9d8f5c5ff48d2b8e2bc720bbd6af3",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/native-runtime.md",
+      "size": 1790,
+      "sha256": "81d8caa94d0518f388578431aa9e595213a439389dce21b8ecae3b17701f748d",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/network-design.md",
+      "size": 1156,
+      "sha256": "e2f456a214d80999cffeed042003d69f2d727d04635a69859f48bb93fe027abd",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/next-generation-architecture.md",
+      "size": 3064,
+      "sha256": "fde5bd9b89f2a3f815579733f1af9ebc6a73082caee8916b713aee573a021139",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/overview.md",
+      "size": 1555,
+      "sha256": "c98225ad141623a21054547db807874ba78630cbb64afa7c1ed72b6a0f009db3",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/runtime.md",
+      "size": 983,
+      "sha256": "92d2b56c1b4eb225e85360a4b0b4193f996e3442269765c02fc76d4a2450dde4",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/security-model.md",
+      "size": 1136,
+      "sha256": "c02d44fa253b86f6cfb8ebbf3ed2eb3ba2c68d7e1e8aa271eda0be0e5714fa46",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/architecture/SEMANTIC_ANALYSIS.md",
+      "size": 1860,
+      "sha256": "4c91a2783ea34f375484d128f51beaf3a81584e5a167925701754fdf0ab6fbd2",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/CURRENT_AUDIT.md",
+      "size": 9657,
+      "sha256": "4248790953dc6783a65b90b9e050b18937fad4f573385069fc32fa9ad0181f7b",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/INITIAL_RISK_REGISTER.md",
+      "size": 4271,
+      "sha256": "ca34d1fa3877c63494dfee07c0b0b3bc0be23e72b3e70b7eaa70ba395e238e2d",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/NATIVE_CERTIFICATION_GAP_ANALYSIS.md",
+      "size": 1068,
+      "sha256": "13ef2f38aa5bef614bd9a9c804859bed0a1aac4bc914c2b4369924eb48e1977a",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/next-generation-audit.md",
+      "size": 2955,
+      "sha256": "fba9573ce00a1a8b8bb52e1ea272404107d2e0d8a75b2a8a970481a528c914d7",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/QUAND_NEXT_GENERATION_GAP_ANALYSIS.md",
+      "size": 4823,
+      "sha256": "6f6170ebf2d04589b46771fe5dcdef8ff56eff6054053dcabbb7e60c889ab49c",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/repository-audit.md",
+      "size": 1762,
+      "sha256": "6fde4c87d7425f03290c876f10f85e29c3047fc97648073cea89649ab358bc72",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/REPOSITORY_INVENTORY.md",
+      "size": 5735,
+      "sha256": "e9014be6b1523047e86ddcc6e62d8ba9d0aba74a0be9ddc5c9238e8c569d8038",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_ARCHITECTURE_AUDIT.md",
+      "size": 4238,
+      "sha256": "aef1e391dcb452a48ba2d0279e57846e242eaa31c8eeca856ed14eed2d049622",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_EXTENSION_MIGRATION_INVENTORY.md",
+      "size": 3891,
+      "sha256": "b1e4d963f871fcf47558fe0b7dffcc002205db5148fa8e106827e9faf0f621ea",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_FEATURE_MATRIX.md",
+      "size": 3705,
+      "sha256": "de344214d7d087f8fa2da0624406d7d4ffdfa30130fe26d2a4332e042fea3223",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_PHASE_02_COMPLETION_REPORT.md",
+      "size": 6099,
+      "sha256": "632b1482e210f08e11aec16d3f3167ab0e55f0d37bd24edb3239fda8d0429f6a",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_PHASE_03_COMPILER_ARCHITECTURE_AUDIT.md",
+      "size": 5403,
+      "sha256": "a051a4ef0ec49c97a70c4fb810336c984450090461d97cb386fe6c47ad6ec51e",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_PHASE_03_COMPLETION_REPORT.md",
+      "size": 3552,
+      "sha256": "67ab22e77ea9bf01e1bae24be68b02ee6011b6cb24b933e99a9926dd596537ae",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_PHASE_03_IMPLEMENTATION_REPORT.md",
+      "size": 2790,
+      "sha256": "05b2da9f13b2d69f6b57a34aae6e75ddf2270002826edb52972e6c5587c315f1",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_PHASE_04_COMPLETION_REPORT.md",
+      "size": 3249,
+      "sha256": "a89dba6a481a6fdecdf88c0e7c7f7e564c355d3ccf42583ad7bd864c0af96cfa",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_PHASE_04_TYPE_SYSTEM_AUDIT.md",
+      "size": 2838,
+      "sha256": "2237f9558215dbe9e66c8d198fe14c9002e3f26daacbfe15bcd800eb121840af",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_REPOSITORY_AUDIT.md",
+      "size": 4723,
+      "sha256": "add87d94cf634fdee8a77a7ed073370d7415b0a35623623ecea0f957a2e460f5",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_SECURITY_AUDIT.md",
+      "size": 3309,
+      "sha256": "b65f987be97e8af2d989b3d45ad460c97aead8d07a050366de29650581d65b1a",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/audit/V2_TECHNICAL_DEBT.md",
+      "size": 2711,
+      "sha256": "ee52ddd6e2c7ba498ac26df807d3c9b9cb30505c1ad487ee90a3cf7cfaa2bda0",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/BENCHMARKS.md",
+      "size": 1230,
+      "sha256": "44ad1a6bcc84be53ee8c3845a5caff53975fb53f057fbd990d2c6e13e1708227",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0001-toolchain.md",
+      "size": 814,
+      "sha256": "95c04df67ac5ce7bdf36b0e5834a28adf651535d04439e9464e8c34ed72dc298",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0002-backend.md",
+      "size": 841,
+      "sha256": "b46e6e462c7839d3e7500493b2a462fc077927b15ee054d9968cf96863781cc7",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0003-reprioritize-simple-secure-first.md",
+      "size": 1975,
+      "sha256": "bf650998525d0ab646aa165bbe3c800f19632db01cfc89db055857f0a4ef51da",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0004-naming.md",
+      "size": 2027,
+      "sha256": "5248b0ae10ad0e52737d8a55811c3248e63ee3f6e6d22c7d994a06115e2bfb16",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0005-language-core-syntax.md",
+      "size": 3024,
+      "sha256": "10279669fb83194816213c826cddfd89dbe829e3198a0bf70220cc4a8a6b7e49",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0006-capability-model.md",
+      "size": 2162,
+      "sha256": "9044461aa1d7a0e63e8b2e3c228290e71d24b1c421d5c9c47834b4cba947c8d2",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0007-stdlib-naming.md",
+      "size": 1062,
+      "sha256": "3d75b39e92eed9b3019ce80f009b6fa954e4c5cd5eef5445c518aed636005c9f",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0008-pqc-ml-kem.md",
+      "size": 2635,
+      "sha256": "56d680c877501429ea1d0afed3d457134f0b16c85173d9f74749f84f1162e9e0",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0009-native-backend.md",
+      "size": 1879,
+      "sha256": "f3022b0694bcddfe1ab7b1feabd6cd3bec214fbf7fa38a478ec3f9368860098c",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0010-source-extension-qd.md",
+      "size": 1484,
+      "sha256": "aada79591ace1b4a52dfb1405b5704a628bbd5aa11747a8ec05bfc237ad51137",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0011-structured-diagnostics.md",
+      "size": 1737,
+      "sha256": "1de1531ed844a7b328ed166efb1fd9ef11752300bee22d1da4dc3da044c5edda",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/decisions/ADR-0012-hybrid-memory-model.md",
+      "size": 1701,
+      "sha256": "289c5b9390eaa96dc490bb3f7e98065f0665443dbe0f265ddee8257ce7a3b206",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/getting-started/README.md",
+      "size": 1799,
+      "sha256": "ee999cb26f95016043298c972d793f0919f15e09288db06ccf298934088bdde1",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/installation/README.md",
+      "size": 2757,
+      "sha256": "cffd05b3b30c14038fc193217887eabdd559b5234a699cdd35e756740dfa8795",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/installer/ANTI_ROLLBACK_POLICY.md",
+      "size": 1236,
+      "sha256": "3f9187471c39f4087d617819e39eff0f637353e668d40357bc378d36324a6e58",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/ARCHIVE_SECURITY_POLICY.md",
+      "size": 560,
+      "sha256": "a879f7a78bdb2933813fdd7059e786d909f4b10aa38fc3f0bce9dff02defbd2c",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/ATTESTATION_VERIFICATION.md",
+      "size": 1865,
+      "sha256": "254817c764ae8857ee968dac4d69537f7870715001c933e7537b4b5496e9cec1",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/BOOTSTRAP_ARCHITECTURE.md",
+      "size": 689,
+      "sha256": "79d629de25fe056f1f0751ddec679c84513818be9c8a9a7aaa5c40912f597e29",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/BOOTSTRAP_PRODUCTION_GUIDE.md",
+      "size": 487,
+      "sha256": "5e87e20a0f56583860be9a75a22f57138677982836cf4a2550c5bed738543e62",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/CI_SUPPLY_CHAIN_SECURITY.md",
+      "size": 654,
+      "sha256": "0222c06f051ea8d4653cfd1f6b183c08e2c4c92728d35a132586b11807a2964f",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/CROSS_PLATFORM_CERTIFICATION.md",
+      "size": 479,
+      "sha256": "0cf6fe51d3490f0fb22514d7b1b42b8a7606b7982ec75cb9ae4885c5f5c06381",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/CROSS_PLATFORM_CI_CERTIFICATION.md",
+      "size": 471,
+      "sha256": "80038377e21c82301a01706beefe520bcd914967081b84691d2ebabbeee74640",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/CROSS_PLATFORM_SUPPORT_MATRIX.md",
+      "size": 637,
+      "sha256": "818177c0e20ec2ccb30a753983a4f8afed1c335b4266448a9156b60a3e125dac",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/DEPENDENCY_AUDIT.md",
+      "size": 610,
+      "sha256": "d93e60c79cbcfc7713d78a7a5e3525e8368793a11ed3912fd7944e763d9a8efa",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/DEPENDENCY_AUDIT_FINAL.md",
+      "size": 748,
+      "sha256": "57351b39e6b1ae1cb9f41398724d64d432bb781b0a74d875874dc6d9ea3d27a0",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/EXTERNAL_CERTIFICATION_BASELINE.md",
+      "size": 770,
+      "sha256": "6d70491c83969ef2b11faa340145b270e9e79f97cf37e38d19ea076f9294b61b",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/FINAL_INSTALLER_SECURITY_AUDIT.md",
+      "size": 1376,
+      "sha256": "a2ee7184224682830026c360784512edc5f693d737b88d6050f6b6375c971d9a",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/FINAL_PRODUCTION_READINESS_REPORT.md",
+      "size": 15182,
+      "sha256": "0ae7a355a5d665f0b63399869c7c67a4d542c8b96a0f0649a847327268d57ccf",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/FINAL_RELEASE_CANDIDATE_REPORT.md",
+      "size": 901,
+      "sha256": "f910af537dd2bf550469b213d88b138037a4e921c1ebef867a0040e1080bee54",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/FINAL_SECURITY_AUDIT.md",
+      "size": 1006,
+      "sha256": "6df483fa3a37644d8c11f7c7cd33777a33fcec2101af70a98788600e4b337659",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/FRESH_MACHINE_INSTALLATION_TEST.md",
+      "size": 570,
+      "sha256": "898d07b05593175528b28acecbfa1f31ff48e1b09b2a5692e07b2fa3ac8bafbd",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/INSTALLATION_CONCURRENCY.md",
+      "size": 1174,
+      "sha256": "65d2c2d73540e879fd3a5c5faa1b68eab386e07c3642f0d1625cd1a142f28c8b",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/KEY_MANAGEMENT.md",
+      "size": 821,
+      "sha256": "cc76bb92c2de1c5596a90be33a90774efefb80954b3b60372cb0e323536a9206",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/KEY_ROTATION_AND_REVOCATION.md",
+      "size": 846,
+      "sha256": "b8811ccd4b36661af9816a315bb8ebc9493ffe0851ac3764554de73911c4db0a",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/LEVEL_2_TO_LEVEL_6_BASELINE_AUDIT.md",
+      "size": 1275,
+      "sha256": "1886a5a5be339ca1086f12abd3451deb8b91ac106b2b1870629cd0a93ba698df",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/LINUX_E2E_RESULTS.md",
+      "size": 346,
+      "sha256": "f869b557052cce02d851ff86a4c2fcf29246dc815fa78fb6e7b81d66025cd9b2",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/MACOS_E2E_RESULTS.md",
+      "size": 254,
+      "sha256": "7fe9afbe368c5250065cb299ef270f67b694502fa380caec3bc9331f9a729ab9",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/MASTER_IMPLEMENTATION_REPORT.md",
+      "size": 2187,
+      "sha256": "06955cbca9821e45150af6a2b0c51f46c423f94ea4f3c87897aad1c640932718",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/MASTER_PLATFORM_MATRIX.md",
+      "size": 766,
+      "sha256": "031788557e5b5db0a5450cf040fc87c46d709fda2a20615663d987cc73a37d3a",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/MASTER_PRODUCTION_READINESS.md",
+      "size": 971,
+      "sha256": "4c6cef26c84d9d713a5884169b404d3c0ebe8f84af903fe43206acf2da7c6853",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/MASTER_SECURITY_AUDIT.md",
+      "size": 1788,
+      "sha256": "02bc28d0e8d763c00c1441d134d93777761c1cbb2a5c1545ee38f8b2e606b7a2",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/MASTER_TEST_RESULTS.md",
+      "size": 1275,
+      "sha256": "ff28e9807651921f3e181372fa9263395d21f17d6b05692c5a1eca80ff13763a",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/NETWORK_DISTRIBUTION_ARCHITECTURE.md",
+      "size": 853,
+      "sha256": "60736ba07ccbcac74acbabfffd7e6924f5c037e1c74da1b427fd0ada149ed301",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/OFFICIAL_DISTRIBUTION_READINESS.md",
+      "size": 596,
+      "sha256": "562ed8d66e110ec7270678cb747ecf717fe80e2cb3cd662d93845a3945b64bc6",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/OFFICIAL_RELEASE_CHANNEL_RUNBOOK.md",
+      "size": 612,
+      "sha256": "3d3dad27ba90ff59ccbc987fddd529b6d681cfdf6e19d3c7c43fca72d9c89060",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/OFFICIAL_RELEASE_OPERATIONS.md",
+      "size": 521,
+      "sha256": "346c1978108f03b43d912d5358114c3bb47320099ff38192e564d218ff85a3fc",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/OWNER_KEY_CEREMONY.md",
+      "size": 2040,
+      "sha256": "d5fd2d28ab03859a35f05a1bc87404012400ffc5845a58bea4fd76e52bcd86d9",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PHASE03_INITIAL_AUDIT.md",
+      "size": 1414,
+      "sha256": "d2f26ca6c83f1361a00cec564dea2d642800df24dcf7a855d589667d06e9114f",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PHASE03_STATUS.md",
+      "size": 840,
+      "sha256": "51a02ca86fa89350be9b0dc0bee0fc7388d2f9d84728680953dcbcdf1a016405",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PHASE03_TEST_PLAN.md",
+      "size": 892,
+      "sha256": "d2309063f34936c7bae8969a48c75168575fd64854dd3dbb7dcbe27844b69ca1",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_ACTIVATION_CHECKLIST.md",
+      "size": 747,
+      "sha256": "c5efa9c4d1d610a3a66a09a581472a526f8997ea17a2c9b14c37ec0b162ef81d",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_CLOSURE_REPORT.md",
+      "size": 4451,
+      "sha256": "9fc1d1d678c6377a4fe43a187c633e119495c18d5d1df9338cab16df15669d31",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_KEY_CEREMONY_RUNBOOK.md",
+      "size": 919,
+      "sha256": "4b168912e30c315ef294c7e9f921104ba4a37720b87d38a0778a4cbdf8f29ed7",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_READINESS_CHECKLIST.md",
+      "size": 837,
+      "sha256": "060c312c0bbd2d7e1ca1e8b96fc759c7c8dcd5b4315c9b8fc6909d5297a3f5d9",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_READINESS_REPORT.md",
+      "size": 753,
+      "sha256": "97bacb3d7e884c9593ef90f103003559f47babc65848c67094b0804bad164bea",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_RECOVERY_POLICY.md",
+      "size": 704,
+      "sha256": "8cd5e84b44681c398f26dfbf0cef9b1527b9e76e6d345ebd3c97034af728a109",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_TRUST_OPERATIONS.md",
+      "size": 566,
+      "sha256": "614b04e763ca655b7041b58ab25839bfd7900d87844b75a7ed4cd0ff36eb535e",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_TRUST_PROVISIONING.md",
+      "size": 827,
+      "sha256": "4ba86102a3e3c0212c1634b8e03fc082ebbe897450f4b2c5f8c5482c1f152cd1",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PRODUCTION_TRUST_STATUS.md",
+      "size": 382,
+      "sha256": "e018f9fca170a9eff22d65ba42ff3dbacb51a483874b1b51db0f84e80003c328",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/PROTECTED_RELEASE_PIPELINE.md",
+      "size": 780,
+      "sha256": "99ab28794bcf69927ce1f23b274d4662f1827b6b54f907cccb36d313d3d6e8c1",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_BOOTSTRAP_DESIGN.md",
+      "size": 962,
+      "sha256": "4b099e726a5d56a24fd41208a3ca477bdf145f6e2e37950fdb886a4bdc702611",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_CROSS_PLATFORM_SUPPORT.md",
+      "size": 782,
+      "sha256": "cca3a52926518c34fc2709531757028dfd55626f6446cedd523b2d9f90c048ac",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_INSTALLATION_GUIDE.md",
+      "size": 874,
+      "sha256": "ca7420c9e63a6bc8dd42302e92961f0e15d8f2f2c5cf7107739a98367603bc15",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_INSTALLER_ARCHITECTURE.md",
+      "size": 1008,
+      "sha256": "d5ee237f4f0cfc406b7bf633681ec8e368e3f771d99ce02e35409b94a3772a4b",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_INSTALLER_PHASE_REPORT.md",
+      "size": 3420,
+      "sha256": "adb9bd3c94baf44a22bf4b711890780831c559f953b5e782178678d44cae7746",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_INSTALLER_TEST_STRATEGY.md",
+      "size": 873,
+      "sha256": "66a1c91d7d71ece52ef37d6663f0ba3dca827e09cca1b9c5001ca6a4ea1b52ca",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_INSTALLER_THREAT_MODEL.md",
+      "size": 1503,
+      "sha256": "e48cf79a6f8a383beedfb0a31ddf3040df0a8ad1d93fb5b43edeb5c3d1c4990b",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_OFFLINE_INSTALLATION.md",
+      "size": 631,
+      "sha256": "28fe630762364aa633548f9e2882385978dfc9de3f9823838cc5caa765069ed2",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_RELEASE_DISTRIBUTION.md",
+      "size": 663,
+      "sha256": "30cbb6d76d4119deeb0c52b00c5cff1edb3ce5bde5effbe5db75fadd103ba1fe",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_SECURITY_MODEL.md",
+      "size": 1211,
+      "sha256": "f4b8e6f34fbf2266c1c18418b2f286540176f8dc6309369b0694fe62d0271c15",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_UNINSTALLATION_GUIDE.md",
+      "size": 523,
+      "sha256": "c17ba9cde0d946412904e708ca004a1af4f90265a14064fce4e61569230849ea",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/QUAND_VERSION_MANAGER.md",
+      "size": 1144,
+      "sha256": "ac2a2cbd9627231b7e33df0c26984b974c6443b917f1ede27c243c220746255a",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/RELEASE_CANDIDATE_REPORT.md",
+      "size": 1068,
+      "sha256": "3868b5c9e9d2538d12e43c0b02b8d877c5b9d4d45460d983ec29d351909c94be",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/RELEASE_EXECUTION_RUNBOOK.md",
+      "size": 919,
+      "sha256": "25178b805b16a64aa1fd786c2778e6f7462cfc9dcad48fd8f2dd138c6b4642da",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/RELEASE_MANIFEST_SCHEMA.md",
+      "size": 1417,
+      "sha256": "03de524b6973e3e541f4eaa43ce5cfd026c702d56ba47a84394ff09f9b0a2bfc",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/RELEASE_PIPELINE_CERTIFICATION.md",
+      "size": 702,
+      "sha256": "3ace79c6661a57b72aab625533fce66fbf304b2cc03032e6b6a705d9a99a2511",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/RELEASE_PIPELINE_OPERATIONS.md",
+      "size": 746,
+      "sha256": "45a78d613aeae3a95802e01b6886df517601870eda5a4f3e65fb63dffa6e6323",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/RELEASE_SIGNING_PIPELINE.md",
+      "size": 848,
+      "sha256": "bca05d552932466df019340b26a8222f0433271172d43588ca4ceef6ba8289cd",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/ROOT_OF_TRUST.md",
+      "size": 1677,
+      "sha256": "d1e3a49020be480db65d5a5460b17591b645e055a6fa6e764adaf7383de83983",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/SDK_DISTRIBUTION_GUIDE.md",
+      "size": 735,
+      "sha256": "02b6096221cc9463f576abc213ee2e0d091cbea40231530ad9fbb2a7d591c456",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/SECURITY_TEST_RESULTS.md",
+      "size": 1223,
+      "sha256": "06925fe972532fb70fdbdfee7a10bead3edcec29f7693b23dbfb9b2de0e5a78a",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/SIGNED_TRUST_METADATA.md",
+      "size": 722,
+      "sha256": "d22f959c96821e352d313cbde7cbe0842d19b984b3d648eee97efdb9557204ec",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/SIGNING_SERVICE_ARCHITECTURE.md",
+      "size": 721,
+      "sha256": "18872da8ada84d3bd31ddfe5db892081b6b441730ed31dfc9acada07abfc0290",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/SIGNING_SERVICE_OPERATIONS.md",
+      "size": 470,
+      "sha256": "78f6e1558d2f8dbf40216bc3022f92d244c706acee1e842cb4562b6440872337",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/SIGNING_SERVICE_READINESS.md",
+      "size": 655,
+      "sha256": "2aa61f581b0d08f03e26d0b3f3fcc9ee89f979d64bd0eae831eaa3df5f1deb6b",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/SUPPLY_CHAIN_PROVENANCE.md",
+      "size": 550,
+      "sha256": "6f1e97a8bf43c2fe3d37d489d4bc5b67517a1e6c9ccd6bd65871dc367ac85b28",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/THREAT_MODEL_FINAL.md",
+      "size": 879,
+      "sha256": "6a8d1d78741b2cab9a940ab59ce19dce0588de9238089f185c1628dd11938cb4",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/TOCTOU_AND_LOCKING_ANALYSIS.md",
+      "size": 883,
+      "sha256": "d6d7881d135539c5ec208cb44a21884431c9f171fbb9844f978b7f96d9e7a070",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/TRUST_DELEGATION.md",
+      "size": 803,
+      "sha256": "d5e98403153acf0892bd1162b38a5ecdfe2b359b1af3918e867206d083528b20",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/TRUST_MODEL.md",
+      "size": 1019,
+      "sha256": "a8ca6aff321c5e957d9280647aa6aeab64be6fce93ae28c9cc97de46e03c129e",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/TRUSTED_RELEASE_ARCHITECTURE.md",
+      "size": 1216,
+      "sha256": "93cc7311c2c591fe7e8cdd21cdfb513a10d0a26b7d759e2f8f341c22a26c8fb6",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/TRUSTED_RELEASE_AUDIT.md",
+      "size": 1398,
+      "sha256": "dd605c4a7a00560f7024cd058e37465b58755d1413c8b98e9f480225e596e86a",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/TRUSTED_RELEASE_STATUS.md",
+      "size": 967,
+      "sha256": "ba09231b771c3b4e918595b214a0fdd21347d7c12c123f77bd32358b11f55e69",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/TRUSTED_RELEASE_TEST_PLAN.md",
+      "size": 1065,
+      "sha256": "120b5601dab278f144199b961887a756bde4f414dd2c7854ed654c659a5e51d1",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/UPDATE_AND_RECOVERY_POLICY.md",
+      "size": 587,
+      "sha256": "9c73493d409ae605243925068bcf3efef99f0d82ff56eae5579e11a4db4c51c1",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/installer/WINDOWS_E2E_RESULTS.md",
+      "size": 383,
+      "sha256": "4bf8567d0b57a062afe37f9720460bbf9524e0b6d63809816d665599218daec1",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "docs/language/cheatsheet.md",
+      "size": 1723,
+      "sha256": "49dad1a61c470005f356dbd1e2536d1bfeec7ea517b84bbce51a0ee90ee8f4b1",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/language/EXTENSION_POLICY.md",
+      "size": 2271,
+      "sha256": "09c716419238246aa4f3d8cd1663c8ba3d7041e137ead4025a02550ece626fe2",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/language/grammar.ebnf",
+      "size": 2382,
+      "sha256": "8d53ad4d55b193e376fce46a315aff3ff938c91a173fdff2a043f6a3e5042576",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/language/specification.md",
+      "size": 7119,
+      "sha256": "d3ec0c76ed81ec9e91786b9daf5dc0d09d2560966cf5130bc89f4edb1c0ea782",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/language/stdlib.md",
+      "size": 2160,
+      "sha256": "f9e29fa2bb601f5f6ea881a7ebf465befd2abe010651f40c3749cbd34277692e",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/migrations/QUAND_TO_QD.md",
+      "size": 2734,
+      "sha256": "0651786ee061d1984447e59a3b9421feb06a8a0c63f840e286e27bb879f5e701",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/performance/baseline.md",
+      "size": 1111,
+      "sha256": "fe7c145975ab9c50081ec2821cdc7ef78bf3e7dd5ef1ab9bc393b1695e60bc4b",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/performance/phase-2-benchmarks.md",
+      "size": 1857,
+      "sha256": "1022b2510ddb69086555d5f2261010b2edd13b79da1b4a51289143cf20952b38",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/ADVERSARIAL_CERTIFICATION_OUTPUT_AUDIT.md",
+      "size": 11070,
+      "sha256": "446a0b29eceb4a82df21fbeebdfd9467278de66cc978ab2bd7576bae855cb6f2",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/CI_EVIDENCE_ACCEPTANCE_CRITERIA.md",
+      "size": 1496,
+      "sha256": "3924a3145e336dff146e307495d63202a9495205b6de0cdc905bf226f2c42420",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/CONTROLLED_COMMIT_APPROVAL_MANIFEST.md",
+      "size": 10388,
+      "sha256": "6628588233cb7b56e3aeb346147f80701678fed7ca4e293f32fd4522a7a0de54",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/DISTRIBUTION_BLOCKER_CLOSURE_REPORT.md",
+      "size": 5433,
+      "sha256": "a0f87f647a1752b0322c91f249f17cbba9b72f8a82c36da233591e9c99d8d8e3",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/EVIDENCE_VERIFIER_SECURITY_AUDIT.md",
+      "size": 6579,
+      "sha256": "c7011a8f9884b959eb14276d6e76b9d47dc1789d75e74f7f434460e1938fb24e",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/FINAL_CERTIFICATION_RELIABILITY_AUDIT.md",
+      "size": 8034,
+      "sha256": "90bc6ea265b48d2efcf2346a1540e33e7b72602fb6256f5d55385dcfcec7d3da",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/NEW_REPOSITORY_HANDOFF.md",
+      "size": 3121,
+      "sha256": "6fffd19d0e83b590efce63e5aa1e46aaa1b20b8b68ef7865dc9fcb5830661476",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/NEW_REPOSITORY_MIGRATION_GUIDE.md",
+      "size": 4518,
+      "sha256": "1656643ee610382d000d2c29c6e586b01eb0da39a0dc8a8c6864bb5657c9cc19",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/NEW_REPOSITORY_OWNER_ACTIVATION_CHECKLIST.md",
+      "size": 3786,
+      "sha256": "6c6404f88892842995fd68105e1db109cb4d0510172392a05c0d18ee33422d7f",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/OFFICIAL_DISTRIBUTION_GAP_ANALYSIS.md",
+      "size": 4599,
+      "sha256": "2824379372ca72f567103c65e73ef04d4a84116d2b9237931efbc48a44fb67b3",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/OFFICIAL_DISTRIBUTION_OWNER_ACTIONS.md",
+      "size": 5275,
+      "sha256": "7fce64511852decc029647e93c040feef17a3cf3365e8bfdc9e6182a27ff6376",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/OFFICIAL_DISTRIBUTION_READINESS_REPORT.md",
+      "size": 7905,
+      "sha256": "189051951fd6a0dfaa3ee1951165e632a8a12a22e03beb45286bb8ddac0b1948",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/OWNER_REVIEW_PACKAGE.md",
+      "size": 11249,
+      "sha256": "728312f816abefdcbf4b15b2abd4563641fbbc2e7dd8a8088e062190d863f615",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/POST_PUSH_CERTIFICATION_AUDIT_C5B0E8F.md",
+      "size": 7983,
+      "sha256": "62a5d5bf8ddea198d9b9bd6a738927a56b9f409d7cb27ff9d4f19e52f7990b76",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/PRODUCTION_TRUST_OWNER_CEREMONY.md",
+      "size": 4368,
+      "sha256": "f01468343479868949d6bdccc4bfe2d99210a886444a1a469c444a7a93b3550f",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/STALE_CERTIFICATION_REPORT_SECURITY_AUDIT.md",
+      "size": 9900,
+      "sha256": "410e16b555d5cc645b32aaf9a1c162d905b8ff44e308247b54e530693bf53164",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/production/TEMPORARY_ARTIFACT_ISOLATION_AUDIT.md",
+      "size": 10279,
+      "sha256": "82fb83d742f53d841519715f70902c21c31740138d4bd36a50658b5d8eeb1fa4",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/ATTESTATION_POLICY.md",
+      "size": 663,
+      "sha256": "dfad8f1dd67b759c30eacad1f18e8e670a172b6220535a642ef7cd8b0a3fff74",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/CERTIFICATION_AUTOMATION.md",
+      "size": 1095,
+      "sha256": "e0aec94f22cad62dfd712c384cef36b1b0b853525cbd1a38f739e45c5bc41882",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/CERTIFICATION_REPORT_SCHEMA.md",
+      "size": 864,
+      "sha256": "9f8bdde6fef456dcb5345ccfa5a8f18ced462231fd49dd8bc748dc5511f0c38e",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/CROSS_PLATFORM_CERTIFICATION.md",
+      "size": 505,
+      "sha256": "d0376eec91ae93d440779cc5ecf047e30c899133f66c63de233b0dd1f23e0433",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/NATIVE_E2E_MATRIX.md",
+      "size": 526,
+      "sha256": "16ef1d63a37208966e93495ddc1b097d8e645695e4875a6ca054ff4223a3e957",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/POSIX_CERTIFICATION.md",
+      "size": 994,
+      "sha256": "99911e1134d7d56211029339910a22739039deda5241b70f158857379cfbce21",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/PRODUCTION_READINESS_REPORT.md",
+      "size": 780,
+      "sha256": "0115809eb748f78d5d3abc298546b59a5a5ae6eb9745676d5ea2e6a58f8a04cf",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/RELEASE_EVIDENCE_SCHEMA.md",
+      "size": 1013,
+      "sha256": "ec3b75705d418ef83a79614df84cbdaf576e2dc057333d758d53af5057ba5fc5",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/REPRODUCIBLE_BUILD.md",
+      "size": 2216,
+      "sha256": "cda00ef4d00eb6ab0f480f335fe8b57a9a45097aeb3be4145e49c16305a2b72c",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/release/SBOM.md",
+      "size": 1393,
+      "sha256": "33ac3387e4c4a162456fb6c63fc5d8b8d29c315baff9277bd14c42d3a5841e56",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/roadmap/next-generation-roadmap.md",
+      "size": 1622,
+      "sha256": "2ce30ebf81373cbb8ea7564acc09941892f1260251a25321128cd2a33321f4fb",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "size": 2582,
+      "sha256": "c11d7ac318b6685392df0f3568e3d190a4e4d37962c652c3998c35da2bd094ba",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/sdk/QUAND_SDK_API_DESIGN.md",
+      "size": 1121,
+      "sha256": "c4bf494cc500fe5175e39a510b8f6e912ff95e259c84101826a346023b59740a",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/sdk/QUAND_SDK_ARCHITECTURE.md",
+      "size": 1214,
+      "sha256": "e43ef848df1aeb3049c2455f88639f34577472ff3a5a82e162c46bc3d0eee81b",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/sdk/QUAND_SDK_DISTRIBUTION.md",
+      "size": 1011,
+      "sha256": "d30f043f3d1119b2a9cbb0c1cd73a5f3f510c29113851376b9513d1bd9c8320b",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/sdk/QUAND_SDK_INSTALLATION.md",
+      "size": 974,
+      "sha256": "9406bd8604e82f7f0efb95f154d5cdadec40e76943974d88ecdacb848a201cbb",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/sdk/QUAND_SDK_PHASE_01_REPORT.md",
+      "size": 2871,
+      "sha256": "1087cf9e2b0311144d44f6e0d491d4065b2b1de303dfe8ea3cd5b596f803d05f",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/sdk/QUAND_SDK_VERSIONING.md",
+      "size": 887,
+      "sha256": "6c5f790388469a1b8f08dad232599548d759739824c2d9dc72835802fe0ac70c",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/security/INSTALLER_ADVERSARIAL_TESTING.md",
+      "size": 827,
+      "sha256": "1dd47677e91516a1f4887e4adff64dd7de18fe8d627a1eaa082285213c84a365",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/security/INSTALLER_CRASH_RECOVERY.md",
+      "size": 3308,
+      "sha256": "707d0fbbf0a040cb4d4afaaef31602ab19da8aa185f25c6a3ac0a6a8e1453307",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/security/INSTALLER_DURABILITY.md",
+      "size": 1126,
+      "sha256": "8f80dcee8bfb9c6c118cc194ce8f28453d33249664f2870d011e13d62276ad53",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/security/panic-audit.md",
+      "size": 1992,
+      "sha256": "e70993eb91f6a562243e2867f6a969b8e26fb9c9d8d23bcb8d07c3e1ac625d2d",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/security/PRODUCTION_TRUST_BOUNDARY.md",
+      "size": 805,
+      "sha256": "0ae0397355697f7ad9814166fc140a678eea27d4868a9c229d0c789d01a270bb",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/security/PRODUCTION_TRUST_CEREMONY.md",
+      "size": 1111,
+      "sha256": "00664554ada2dbfa9fcbf1cd30addec0efbd00c11d04cf6c995ca499244f1b18",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/security/security-roadmap.md",
+      "size": 1694,
+      "sha256": "cb34ff369a67e61fa03da3a27546aa6df8c962e075ac2e1ed26bc28d23009102",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/troubleshooting/README.md",
+      "size": 2325,
+      "sha256": "f8e030e6d2fc311fa9563208e1e59911035ab27c38b9ca5af7fefef068f8b3ad",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_CAPABILITY_SECURITY_DESIGN.md",
+      "size": 1665,
+      "sha256": "bf624c0c099c62ed80e44532bf0a114fc0a257acb8c271adbdbffc25e01f8bf4",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_COMPILER_ROADMAP.md",
+      "size": 1952,
+      "sha256": "cab43acae5b4f83bc4d033c45da7ba5c988e79465af74165071da0ef142fb3df",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_CRANELIFT_MEMORY_ABI.md",
+      "size": 1599,
+      "sha256": "3b82e562b35679cc96a2b8dd3283eec4933061d5f621e3ed879a8542cc508e57",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_ECOSYSTEM_BLUEPRINT.md",
+      "size": 1692,
+      "sha256": "9401f180626999c14d0630a5b18fd73b2cafdd490a80e04da3b90bf1c9b7cef3",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_FULLSTACK_FRAMEWORK_DESIGN.md",
+      "size": 2256,
+      "sha256": "63dee029735927bc8f465d125ef329b08803a6c374594246b9c4d91645145b61",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_HYBRID_MEMORY_MODEL.md",
+      "size": 4459,
+      "sha256": "a79b54bd77efa4405cf528dcb7423b2a73362376b558413b1e3192b238f5e4b6",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_LANGUAGE_VISION.md",
+      "size": 1956,
+      "sha256": "ddaef85836de6511746ae8a99bbf9d4606294a191d65807ea244fcfe570b0c9c",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_LONG_TERM_ROADMAP.md",
+      "size": 1646,
+      "sha256": "0d79fb9e30cdb0ffa8b66778efcc4ef1ab5014de8af3cbb53a75465425071514",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_MEMORY_MODEL_DESIGN.md",
+      "size": 3126,
+      "sha256": "4d361bccffd252d9f75d9681dc0425d151e1ba68bcd6dbb9fc238dda7423bd8e",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_NEXT_GENERATION_IMPLEMENTATION_PLAN.md",
+      "size": 2942,
+      "sha256": "ab12ad48961f42abf0321876f00d4e0b28b13879e81407c69d14ee8b7afd73b1",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_OWNERSHIP_AND_BORROWING.md",
+      "size": 1762,
+      "sha256": "1e90fd157e8e56cf0381af2821d8e0cfbef59416e8b80d9418f3dc134bed1fec",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_PERFORMANCE_STRATEGY.md",
+      "size": 1830,
+      "sha256": "516f90c4c0264f053e1910f7108bed65af2ffed91539a99cfb75a7fca30933c7",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_RUNTIME_MEMORY_ARCHITECTURE.md",
+      "size": 1687,
+      "sha256": "9c3a863dc9447b7d0b87b1a11c63444997870de517f5d32ed81e5b7f641b0e85",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_SECURITY_STRATEGY.md",
+      "size": 1882,
+      "sha256": "8bb205cadfce1e2c7c59e99ef7760cd6e617e77d6b4c246c9fa12f7da07aea79",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_STANDARD_LIBRARY_ROADMAP.md",
+      "size": 2007,
+      "sha256": "a5d2016bebd59eacb01961d36708d40a64d93db849fc9cf98684a5e87c34337e",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "docs/vision/QUAND_TYPE_SYSTEM_DESIGN.md",
+      "size": 2285,
+      "sha256": "d689872c33774c986c3fe7abd3b1fa49321e04e27cd936b6d44fb51ab3c35ddb",
+      "classification": "C_required_documentation"
+    },
+    {
+      "path": "examples/core.qd",
+      "size": 727,
+      "sha256": "62dd5fe66eb8d1d52fa74324d0e4bae6fb2d8472bcd577db48bcb849c89a26fd",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "examples/fib.qd",
+      "size": 120,
+      "sha256": "5c710dfa2964a0e9049cec500f0e213519cdbb1a90c29b9f1c83a574542dda39",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "examples/hello.qd",
+      "size": 132,
+      "sha256": "6994faba10d0306f9019e2ce893576837c39ae205f401d427df2a950cd07fd72",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "examples/list.qd",
+      "size": 317,
+      "sha256": "38a12f754da8024fe8a908dda1aeb85b452481d4d5cd9f5365aec9ce490a2e3f",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "examples/loop.qd",
+      "size": 354,
+      "sha256": "fb4ca8a1e470c37cf8cf5cef974a211d74dc8f379da4ea9ff44b31324e274ae6",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "examples/util.qd",
+      "size": 48,
+      "sha256": "b9180a1051fec755f528fa7b0859e82c0903fa39b33baab275c16c308fc51b6c",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "examples/withmod.qd",
+      "size": 51,
+      "sha256": "dd89783db1942e7742a0092582fa677075251a484f646df9e877e0ea3d3dd9c9",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "LICENSE",
+      "size": 308,
+      "sha256": "e9dd1bdd854d736d17e117dc7bc9f36a53781f62a97592069677f65dd3cca98c",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "README.md",
+      "size": 3287,
+      "sha256": "86de134d2137519f87b963d2c50ebfaa2bc04d5568fbdd11c8a381b74d087dd8",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "scripts/certify.ps1",
+      "size": 13503,
+      "sha256": "62e561f655d2beee1c2731b75ec903548f416656f359c7461a9c2dd6720e8ef1",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "scripts/certify.sh",
+      "size": 10763,
+      "sha256": "19daf760254381840a7f3116e17ac3c35b1b9a4b150eeec8a3d9019890e9c398",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "scripts/generate-sbom.py",
+      "size": 6671,
+      "sha256": "1c457a955c3cbd7ad96e5bd816e28fe27c03ba3b2d699143f8c67881a69b68b4",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "scripts/package-sdk.ps1",
+      "size": 5836,
+      "sha256": "15a3d85af777db33d6e9961d671ebf36975ab3e49846df285d16ebf8ee937629",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "scripts/package-sdk.sh",
+      "size": 3368,
+      "sha256": "44ca0e05a06a2ebe1525b96c839e3afe5ffefa84298356ed170fa27da2bd01b3",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "scripts/validate-public-key.ps1",
+      "size": 1853,
+      "sha256": "d79a5e9cf16245f426d3c45a74a69799710eb6147fa13326727ca78fc998cc36",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "scripts/verify-artifact.ps1",
+      "size": 1103,
+      "sha256": "5103d6f36fca2b6f6f6c190bb29e1c0f82898f14b2c643cd18c43e583b3f6880",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "scripts/verify-attestation.ps1",
+      "size": 3738,
+      "sha256": "ba1700ca51b22dd858a050db02be56623e558d3a255cc1fc34493c219686ca5a",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "scripts/verify-evidence.ps1",
+      "size": 10727,
+      "sha256": "8e1b406ee8d0e613db833f15c4dd6578d92c8f4b6fdbffe1dfc04ac18f820c04",
+      "classification": "A_required_source"
+    },
+    {
+      "path": "SECURITY.md",
+      "size": 1365,
+      "sha256": "f33e08e4eaf330ef27d640e39c282d23495faf66020f203e89057011d732e796",
+      "classification": "B_required_configuration"
+    },
+    {
+      "path": "tests/cli.rs",
+      "size": 124135,
+      "sha256": "bbdbab7a0e4f30c63d79cbed0140b184bcdeaa806ac3720eb2eb0280625f20ba",
+      "classification": "A_required_source"
+    }
+  ]
+}

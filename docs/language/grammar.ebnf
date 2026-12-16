@@ -1,0 +1,46 @@
+(* Quand Script MVP grammar (EBNF). INDENT/DEDENT/NEWLINE dihasilkan lexer dari indentasi spaces. *)
+
+program     = { import_decl | struct_decl | enum_decl | func } ;
+import_decl = "import", ident, NEWLINE ;
+struct_decl = "struct", ident, ":", NEWLINE, INDENT, { ident, ":", type, NEWLINE }, DEDENT ;
+enum_decl   = "enum", ident, ":", NEWLINE, INDENT, { ident, [ "(", type, ")" ], NEWLINE }, DEDENT ;
+pattern     = ident, [ "(", ident, ")" ] | "_" ;
+match_stmt  = "match", expr, ":", NEWLINE, INDENT, { pattern, ":", ( NEWLINE, INDENT, { stmt }, DEDENT | stmt ) }, DEDENT ;
+func        = "fn", ident, "(", [ param, { ",", param } ], ")", [ "->", type ], suite ;
+param       = ident, ":", type ;
+type        = "Bool" | "Int" | "Float" | "String"
+            | "List", "[", type, "]"
+            | "Option", "[", type, "]"
+            | "Result", "[", type, ",", type, "]"
+            | ident ;
+suite       = ":", NEWLINE, INDENT, { stmt }, DEDENT ;
+
+stmt        = let_stmt | assign_stmt | return_stmt | if_stmt | while_stmt | for_stmt | match_stmt | expr_stmt ;
+for_stmt    = "for", ident, "in", expr, suite ;
+let_stmt    = ("let" | "mut"), ident, [ ":", type ], "=", expr, NEWLINE ;
+assign_stmt = ident, "=", expr, NEWLINE ;
+return_stmt = "return", [ expr ], NEWLINE ;
+if_stmt     = "if", expr, suite, { "elif", expr, suite }, [ "else", suite ] ;
+while_stmt  = "while", expr, suite ;
+expr_stmt   = expr, NEWLINE ;
+
+expr        = or_expr ;
+or_expr     = and_expr, { "or", and_expr } ;
+and_expr    = not_expr, { "and", not_expr } ;
+not_expr    = "not", not_expr | cmp_expr ;
+cmp_expr    = add_expr, { ("==" | "!=" | "<" | "<=" | ">" | ">="), add_expr } ;
+add_expr    = mul_expr, { ("+" | "-"), mul_expr } ;
+mul_expr    = unary_expr, { ("*" | "/" | "%"), unary_expr } ;
+unary_expr  = "-", unary_expr | primary ;
+primary     = int_lit | float_lit | string_lit | "true" | "false"
+            | ident, [ "(", [ expr, { ",", expr } ], ")" ]
+            | "(", expr, ")"
+            | list_lit ;
+(* postfix indexing dan field access berlaku untuk primary apa pun *)
+postfix     = primary, { "[", expr, "]" | ".", ident } ;
+list_lit    = "[", [ expr, { ",", expr } ], "]" ;
+
+ident       = ( letter | "_" ), { letter | digit | "_" } ;
+string_lit  = '"', { escape | any char except '"' or '\' }, '"' ;
+escape      = "\n" | "\t" | '\"' | "\\" ;
+comment     = "#", { any char except newline } ;

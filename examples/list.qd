@@ -1,0 +1,14 @@
+fn sum_all(nums: List[Int]) -> Int:
+    mut total: Int = 0
+    for n in nums:
+        total = total + n
+    return total
+
+fn main():
+    let nums: List[Int] = [10, 20, 12]
+    print(sum_all(nums))
+    print(nums[1])
+    print(len(nums))
+    print(len("héllo"))
+    let empty: List[String] = []
+    print(len(empty))

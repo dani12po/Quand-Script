@@ -1,0 +1,161 @@
+# Cross-platform certification — UNEXECUTED draft until the owner runs it.
+# Trigger manually (workflow_dispatch) or on push to main after commit;
+# this workflow never publishes anything.
+name: Cross-Platform Certification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: certify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  certify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+          - os: ubuntu-latest
+          - os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Report host platform (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Write-Host "RUNNER_OS=$env:RUNNER_OS RUNNER_ARCH=$env:RUNNER_ARCH"
+      - name: Report host platform (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          echo "RUNNER_OS=$RUNNER_OS RUNNER_ARCH=$RUNNER_ARCH"
+          uname -a || true
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          components: rustfmt, clippy
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --workspace --release
+      - name: Package SDK (PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/package-sdk.ps1 -OutDir "$env:RUNNER_TEMP/quand-sdk-pkg"
+      - name: Package SDK (POSIX)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: ./scripts/package-sdk.sh "$RUNNER_TEMP/quand-sdk-pkg"
+      - name: Installer E2E smoke (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          export QUAND_HOME="$RUNNER_TEMP/quand-home"
+          PKG="$RUNNER_TEMP/quand-sdk-pkg"
+          "$PKG/bin/quand" install --from "$PKG"
+          "$PKG/bin/quand" list
+          "$PKG/bin/quand" run "$PKG/examples/hello.qd"
+          CODE=0; OUT=$("$PKG/bin/quand" doctor 2>&1) || CODE=$?
+          printf '%s\n' "$OUT"
+          [ -n "$OUT" ] || { echo "::error::doctor produced empty output"; exit 1; }
+          if [ "$CODE" -eq 0 ]; then
+            if printf '%s' "$OUT" | grep -Eq '\[(FAIL|BLOCKED)\]'; then echo "::error::doctor exit 0 but FAIL/BLOCKED present"; exit 1; fi
+          elif [ "$CODE" -eq 1 ]; then
+            printf '%s' "$OUT" | grep -q '\[BLOCKED\] trust root' || { echo "::error::doctor failed without explicit BLOCKED trust root"; exit 1; }
+            if printf '%s' "$OUT" | grep -q '\[FAIL\]'; then echo "::error::doctor FAIL present"; exit 1; fi
+            N=$(printf '%s\n' "$OUT" | grep -c '\[BLOCKED\]' || true)
+            [ "$N" = "1" ] || { echo "::error::unexpected BLOCKED count $N"; exit 1; }
+            echo "expected: trust root not provisioned (BLOCKED only)"
+          else
+            echo "::error::doctor unexpected exit $CODE"; exit 1
+          fi
+          "$PKG/bin/quand" uninstall 0.2.0
+      - name: Installer E2E smoke (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:QUAND_HOME = "$env:RUNNER_TEMP/quand-home"
+          $PKG = "$env:RUNNER_TEMP/quand-sdk-pkg"
+          & "$PKG/bin/quand.exe" install --from $PKG
+          & "$PKG/bin/quand.exe" list
+          & "$PKG/bin/quand.exe" run "$PKG/examples/hello.qd"
+          $out = & "$PKG/bin/quand.exe" doctor 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          $out
+          if ([string]::IsNullOrWhiteSpace($out)) { Write-Host "::error::doctor produced empty output"; exit 1 }
+          if ($code -eq 0) {
+            if ($out -match '\[(FAIL|BLOCKED)\]') { Write-Host "::error::doctor exit 0 but FAIL/BLOCKED present"; exit 1 }
+          } elseif ($code -eq 1) {
+            if ($out -notmatch '\[BLOCKED\] trust root') { Write-Host "::error::doctor failed without explicit BLOCKED trust root"; exit 1 }
+            if ($out -match '\[FAIL\]') { Write-Host "::error::doctor FAIL present"; exit 1 }
+            $n = ([regex]::Matches($out, '\[BLOCKED\]')).Count
+            if ($n -ne 1) { Write-Host "::error::unexpected BLOCKED count $n"; exit 1 }
+            Write-Host "expected: trust root not provisioned (BLOCKED only)"
+          } else {
+            Write-Host "::error::doctor unexpected exit $code"; exit 1
+          }
+          & "$PKG/bin/quand.exe" uninstall 0.2.0
+      - name: Install audit tools
+        run: |
+          cargo install cargo-audit --version 0.23.0 --locked
+          cargo install cargo-deny --version 0.22.3 --locked
+      - name: Certification harness (full)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: ./scripts/certify.sh "$RUNNER_TEMP/cert-report"
+      - name: Certification harness (full, Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/certify.ps1 -OutDir "$env:RUNNER_TEMP/cert-report"
+      - name: Verify certification outputs exist (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          test -f "$RUNNER_TEMP/quand-sdk-pkg/sdk-manifest.json"
+          test -f "$RUNNER_TEMP/quand-sdk-pkg/checksums.sha256"
+          test -f "$RUNNER_TEMP/cert-report/certification-report.json"
+          test -f "$RUNNER_TEMP/cert-report/certification-report.md"
+          python3 - <<'PY'
+          import json, os
+          p = os.path.join(os.environ["RUNNER_TEMP"], "cert-report/certification-report.json")
+          r = json.load(open(p))
+          assert r["schema_version"] == 1 and r["run_id"], "report run identity missing"
+          assert r["overall_status"] == "PASS", f"overall={r['overall_status']}"
+          assert r["source_commit"] == os.environ["GITHUB_SHA"], "source_commit != GITHUB_SHA"
+          assert str(r["github_run_id"]) == os.environ["GITHUB_RUN_ID"], "github_run_id binding mismatch"
+          print("report identity bound:", r["run_id"], r["source_commit"])
+          PY
+      - name: Verify certification outputs exist (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($f in @("quand-sdk-pkg/sdk-manifest.json", "quand-sdk-pkg/checksums.sha256", "cert-report/certification-report.json", "cert-report/certification-report.md")) {
+            if (-not (Test-Path "$env:RUNNER_TEMP/$f")) { Write-Host "::error::missing required output $f"; exit 1 }
+          }
+          $rep = Get-Content "$env:RUNNER_TEMP/cert-report/certification-report.json" -Raw | ConvertFrom-Json
+          if ($rep.schema_version -ne 1 -or [string]::IsNullOrWhiteSpace($rep.run_id)) { Write-Host "::error::report run identity missing"; exit 1 }
+          if ($rep.overall_status -ne "PASS") { Write-Host "::error::overall=$($rep.overall_status)"; exit 1 }
+          if ($rep.source_commit -ne $env:GITHUB_SHA) { Write-Host "::error::source_commit != GITHUB_SHA"; exit 1 }
+          if ([string]$rep.github_run_id -ne $env:GITHUB_RUN_ID) { Write-Host "::error::github_run_id binding mismatch"; exit 1 }
+          Write-Host "report identity bound: $($rep.run_id) $($rep.source_commit)"
+      - name: Upload certification artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cert-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/quand-sdk-pkg
+            ${{ runner.temp }}/cert-report
+          if-no-files-found: error

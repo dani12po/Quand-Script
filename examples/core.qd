@@ -1,0 +1,38 @@
+struct Point:
+    x: Int
+    y: Int
+
+enum Shape:
+    Circle(Int)
+    Square(Int)
+    Empty
+
+fn area(s: Shape) -> Int:
+    match s:
+        Circle(r):
+            return r * r * 3
+        Square(a):
+            return a * a
+        Empty:
+            return 0
+
+fn parse_or_zero(s: String) -> Int:
+    match to_int(s):
+        Ok(v):
+            return v
+        Err(e):
+            return 0 - 1
+
+fn main():
+    let p: Point = Point(3, 4)
+    print(p.x + p.y)
+    print(area(Circle(2)))
+    print(area(Square(5)))
+    print(parse_or_zero("42"))
+    print(parse_or_zero("nope"))
+    let nums: List[Int] = [10, 20, 12]
+    mut total: Int = 0
+    for n in nums:
+        total = total + n
+    print(total)
+    print(upper("héllo"))

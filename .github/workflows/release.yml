@@ -1,0 +1,152 @@
+# DRAFT — untested on GitHub. Activation requires owner approval
+# (protected tag + signing infrastructure are not configured yet).
+# Builds the SDK package per OS, checksums it, records a dependency
+# inventory, and attests the packaged artifacts. Artifact signatures via
+# the Quand trust chain are NOT produced here (production root not
+# provisioned); provenance attestation covers build provenance only.
+name: Release (draft)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+          - os: ubuntu-latest
+          - os: macos-latest
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          components: rustfmt, clippy
+      - name: Validate tag version matches Cargo.toml (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME -replace '^v', ''
+          $cargo = Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+          if (-not $cargo) { Write-Host "::error::package version not found in Cargo.toml"; exit 1 }
+          $ver = $cargo.Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $tag -ne $ver) { Write-Host "::error::tag $tag != Cargo.toml version $ver"; exit 1 }
+          Write-Host "version=$ver (ref=$env:GITHUB_REF_NAME)"
+      - name: Validate tag version matches Cargo.toml (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          VER=$(sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -1)
+          [ -n "$VER" ] || { echo "::error::package version not found in Cargo.toml"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME#v}"
+            [ "$TAG" = "$VER" ] || { echo "::error::tag $TAG != Cargo.toml version $VER"; exit 1; }
+          fi
+          echo "version=$VER (ref=$GITHUB_REF_NAME)"
+      - name: Require signing configured for tag releases (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          QUAND_SIGNING_CONFIGURED: ${{ vars.QUAND_SIGNING_CONFIGURED }}
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:QUAND_SIGNING_CONFIGURED -ne 'true') { Write-Host "::error::tag release requires QUAND_SIGNING_CONFIGURED=true (production signing not configured; refusing to publish unsigned artifacts)"; exit 1 }
+      - name: Require signing configured for tag releases (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          QUAND_SIGNING_CONFIGURED: ${{ vars.QUAND_SIGNING_CONFIGURED }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "${QUAND_SIGNING_CONFIGURED:-}" != "true" ]; then
+            echo "::error::tag release requires QUAND_SIGNING_CONFIGURED=true (production signing not configured; refusing to publish unsigned artifacts)"
+            exit 1
+          fi
+      - name: Test
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --workspace --release
+      - name: Smoke check binary (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./target/release/quand.exe sdk info
+      - name: Smoke check binary (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: ./target/release/quand sdk info
+      - name: Package SDK (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/package-sdk.ps1 -OutDir "$env:RUNNER_TEMP/quand-sdk-pkg"
+          $ver = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          $zip = "$env:RUNNER_TEMP/Quand-SDK-$ver-windows-x86_64.zip"
+          Push-Location "$env:RUNNER_TEMP/quand-sdk-pkg"
+          Compress-Archive -Path * -DestinationPath $zip -Force
+          Pop-Location
+          (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  " + (Split-Path $zip -Leaf) | Set-Content -Encoding ascii "$env:RUNNER_TEMP/SHA256SUMS.txt"
+      - name: Package SDK (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ./scripts/package-sdk.sh "$RUNNER_TEMP/quand-sdk-pkg"
+          VER=$(sed -n 's/^version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' Cargo.toml | head -1)
+          case "$RUNNER_OS" in
+            Linux) PLATFORM="linux-$RUNNER_ARCH" ;;
+            macOS) PLATFORM="macos-$RUNNER_ARCH" ;;
+            *) echo "::error::unexpected RUNNER_OS=$RUNNER_OS"; exit 1 ;;
+          esac
+          ZIP="$RUNNER_TEMP/Quand-SDK-$VER-${PLATFORM}.zip"
+          (cd "$RUNNER_TEMP/quand-sdk-pkg" && zip -qr "$ZIP" .)
+          (cd "$RUNNER_TEMP" && if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum Quand-SDK-*.zip > SHA256SUMS.txt
+          else
+            shasum -a 256 Quand-SDK-*.zip > SHA256SUMS.txt
+          fi)
+      - name: Generate CycloneDX SBOM (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: python scripts/generate-sbom.py "$env:RUNNER_TEMP/SBOM.cdx.json"
+      - name: Generate CycloneDX SBOM (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: python3 scripts/generate-sbom.py "$RUNNER_TEMP/SBOM.cdx.json"
+      - name: Validate CycloneDX SBOM (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: python scripts/generate-sbom.py --validate "$env:RUNNER_TEMP/SBOM.cdx.json"
+      - name: Validate CycloneDX SBOM (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: python3 scripts/generate-sbom.py --validate "$RUNNER_TEMP/SBOM.cdx.json"
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/Quand-SDK-*.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+            ${{ runner.temp }}/SBOM.cdx.json
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quand-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/Quand-SDK-*.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+            ${{ runner.temp }}/SBOM.cdx.json
+          if-no-files-found: error

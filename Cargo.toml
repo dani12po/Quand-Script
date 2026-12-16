@@ -1,0 +1,32 @@
+[package]
+name = "quand"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Quand language toolchain (interpreter MVP + language core V02)"
+
+[dependencies]
+sha2 = "0.10"
+ed25519-dalek = "3"
+ml-kem = { version = "0.3", features = ["getrandom"] }
+cranelift = "0.122.0"
+cranelift-frontend = "0.122.0"
+cranelift-object = "0.122.0"
+cranelift-jit = "0.122.0"
+cranelift-native = "0.122.0"
+cranelift-codegen = "0.122.0"
+cranelift-module = "0.122.0"
+ureq = { version = "3.6.0", default-features = false, features = ["rustls-webpki-roots"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+sha2 = "0.10"
+ed25519-dalek = "3"
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+
+[[bin]]
+name = "quand"
+path = "crates/quand/src/main.rs"
+
+[profile.release]
+opt-level = 2
