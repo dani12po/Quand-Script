@@ -59,6 +59,90 @@ pub fn sha256_file(path: &Path) -> Result<String, String> {
     Ok(format!("{:x}", h.finalize()))
 }
 
+/// 128-bit staging token from the OS CSPRNG via `getrandom`
+/// (BCryptGenRandom on Windows, getrandom(2) on Linux, SecRandom on macOS).
+/// Fail-closed: if OS randomness is unavailable this returns Err and the
+/// caller refuses to create any staging directory. There is deliberately
+/// NO fallback to time/PID/counter-derived values.
+fn staging_token() -> Result<String, String> {
+    staging_token_from(|buf| getrandom::fill(buf).map_err(|e| e.to_string()))
+}
+
+/// Testable core: fills 16 bytes through the supplied source and hex-encodes.
+fn staging_token_from<F>(fill: F) -> Result<String, String>
+where
+    F: FnOnce(&mut [u8; 16]) -> Result<(), String>,
+{
+    let mut bytes = [0u8; 16];
+    fill(&mut bytes).map_err(|e| {
+        format!(
+            "OS randomness unavailable; refusing to create staging directory (fail-closed): {e}"
+        )
+    })?;
+    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+
+#[cfg(windows)]
+fn has_reparse_attr(path: &Path) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    std::fs::symlink_metadata(path)
+        .map(|m| m.file_attributes() & 0x400 != 0)
+        .unwrap_or(false)
+}
+
+#[cfg(not(windows))]
+fn has_reparse_attr(_path: &Path) -> bool {
+    false
+}
+
+fn is_symlink_or_reparse(path: &Path) -> bool {
+    match std::fs::symlink_metadata(path) {
+        Ok(m) => m.file_type().is_symlink() || has_reparse_attr(path),
+        Err(_) => false,
+    }
+}
+
+/// Create `.{prefix}-{token}` under root exclusively (never pre-deletes).
+/// `create_dir` is atomic: it fails if the path already exists for any
+/// reason (file, directory, or symlink), and we retry with a fresh token.
+fn create_staging_dir(root: &Path, prefix: &str) -> Result<PathBuf, String> {
+    // The install root itself may not exist yet on a fresh QUAND_HOME;
+    // creating it (trusted per-user path) is not staging pre-deletion.
+    std::fs::create_dir_all(root)
+        .map_err(|e| format!("cannot create install root '{}': {}", root.display(), e))?;
+    for _ in 0..16 {
+        let dir = root.join(format!(".{prefix}-{}", staging_token()?));
+        match std::fs::create_dir(&dir) {
+            Ok(()) => return Ok(dir),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => {
+                return Err(format!(
+                    "cannot create staging directory '{}': {}",
+                    dir.display(),
+                    e
+                ))
+            }
+        }
+    }
+    Err("could not create a unique staging directory after retries".to_string())
+}
+
+/// Remove a staging directory only when it is a real directory created by
+/// this process's naming scheme and is not a symlink/reparse point. Refuses
+/// (leaves untouched) anything else — cleanup never follows planted links.
+fn remove_owned_dir(path: &Path) {
+    if let Ok(m) = std::fs::symlink_metadata(path) {
+        if is_symlink_or_reparse(path) {
+            return;
+        }
+        if m.is_dir() {
+            let _ = std::fs::remove_dir_all(path);
+        } else {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
 /// Minimal `"key": "value"` extraction for our own generated manifests.
 fn json_string(text: &str, key: &str) -> Option<String> {
     let pat = format!("\"{}\"", key);
@@ -207,8 +291,8 @@ pub fn install_from_url(
     let report = crate::trust::verify(&manifest_text, &artifact, &effective, now_unix, min_seq)?;
 
     // Synthesize a local SDK package around the verified artifact.
-    let stage_root = root.join(format!(".urlstage-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&stage_root);
+    // Exclusive GUID staging: never pre-delete a predicted path (F1).
+    let stage_root = create_staging_dir(root, "urlstage")?;
     let result = if parsed.artifact_name.ends_with(".zip") {
         install_from_zip_bytes(&artifact, root)
     } else {
@@ -237,7 +321,7 @@ pub fn install_from_url(
             install_from(&stage_root, root)
         })()
     };
-    let _ = std::fs::remove_dir_all(&stage_root);
+    remove_owned_dir(&stage_root);
     let installed = result?;
     // Persist anti-rollback state after successful activation.
     let mut st = load_trust_state(root).unwrap_or_default();
@@ -252,8 +336,25 @@ pub fn install_from_url(
 /// entry count, per-file and total uncompressed size, duplicate paths,
 /// absolute/`..` paths, and symlink entries are all rejected.
 pub fn install_from_zip_bytes(bytes: &[u8], root: &Path) -> Result<InstallReport, String> {
+    install_from_zip_limited(bytes, root, MAX_ZIP_TOTAL)
+}
+
+pub(crate) const MAX_ZIP_TOTAL: u64 = 1024 * 1024 * 1024;
+
+/// Bounded streaming extraction (F2): entry bytes are copied to staging
+/// files under an explicit take-limit derived from BOTH the declared size
+/// and the remaining aggregate budget counted in *actual* bytes written.
+/// Archive headers are never trusted as the enforcement mechanism — the
+/// reader is capped independently, oversize is detected on the first byte
+/// past the budget, and a size mismatch between declared and actual is a
+/// hard error. CRC validation by the ZIP reader still runs to EOF on the
+/// success path.
+fn install_from_zip_limited(
+    bytes: &[u8],
+    root: &Path,
+    max_total: u64,
+) -> Result<InstallReport, String> {
     const MAX_ENTRIES: usize = 10_000;
-    const MAX_TOTAL: u64 = 1024 * 1024 * 1024;
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))
         .map_err(|e| format!("invalid ZIP archive: {}", e))?;
     if archive.len() > MAX_ENTRIES {
@@ -262,14 +363,34 @@ pub fn install_from_zip_bytes(bytes: &[u8], root: &Path) -> Result<InstallReport
             MAX_ENTRIES
         ));
     }
-    let stage = root.join(format!(".zipstage-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&stage);
-    let result = (|| -> Result<InstallReport, String> {
-        std::fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
-        let mut seen = std::collections::HashSet::new();
-        let mut total: u64 = 0;
+    // Early reject on declared aggregate (cheap), actuals re-accounted below.
+    {
+        let mut declared_total: u64 = 0;
         for i in 0..archive.len() {
-            let mut entry = archive
+            let entry = archive
+                .by_index(i)
+                .map_err(|e| format!("corrupt ZIP entry: {}", e))?;
+            let entry_name = entry
+                .name()
+                .map(|n| n.into_owned())
+                .map_err(|e| format!("invalid ZIP entry name: {}", e))?;
+            if entry_name.ends_with('/') {
+                continue;
+            }
+            declared_total = declared_total
+                .checked_add(entry.size())
+                .ok_or_else(|| "ZIP uncompressed size overflow".to_string())?;
+            if declared_total > max_total {
+                return Err("ZIP uncompressed total exceeds limit".to_string());
+            }
+        }
+    }
+    let stage = create_staging_dir(root, "zipstage")?;
+    let result = (|| -> Result<InstallReport, String> {
+        let mut seen = std::collections::HashSet::new();
+        let mut total_actual: u64 = 0;
+        for i in 0..archive.len() {
+            let entry = archive
                 .by_index(i)
                 .map_err(|e| format!("corrupt ZIP entry: {}", e))?;
             let name = entry
@@ -295,30 +416,46 @@ pub fn install_from_zip_bytes(bytes: &[u8], root: &Path) -> Result<InstallReport
             if !seen.insert(dup_key) {
                 return Err(format!("duplicate ZIP entry '{}'", name));
             }
-            total = total
-                .checked_add(entry.size())
+            let declared = entry.size();
+            let remaining = max_total
+                .checked_sub(total_actual)
                 .ok_or_else(|| "ZIP uncompressed size overflow".to_string())?;
-            if total > MAX_TOTAL {
-                return Err("ZIP uncompressed total exceeds 1 GiB limit".to_string());
-            }
+            let cap = declared.min(remaining);
             let dest = stage.join(&rel);
             if let Some(parent) = dest.parent() {
                 std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
             }
             let mut out = std::fs::File::create(&dest)
                 .map_err(|e| format!("cannot extract '{}': {}", name, e))?;
-            use std::io::Write;
-            let mut buf = Vec::new();
             use std::io::Read;
-            entry
-                .read_to_end(&mut buf)
+            // Read at most cap+1 bytes: one byte past the permitted budget
+            // proves oversize without unbounded allocation. saturating_add
+            // keeps the cap+1 computation overflow-free.
+            let mut limited = entry.take(cap.saturating_add(1));
+            let written = std::io::copy(&mut limited, &mut out)
                 .map_err(|e| format!("cannot read ZIP entry '{}': {}", name, e))?;
-            out.write_all(&buf)
-                .map_err(|e| format!("cannot write '{}': {}", name, e))?;
+            if written > cap {
+                return Err(format!(
+                    "ZIP entry '{}' exceeds permitted uncompressed size",
+                    name
+                ));
+            }
+            if written != declared {
+                return Err(format!(
+                    "ZIP entry '{}' size mismatch (declared {}, actual {})",
+                    name, declared, written
+                ));
+            }
+            total_actual = total_actual
+                .checked_add(written)
+                .ok_or_else(|| "ZIP uncompressed size overflow".to_string())?;
+            if total_actual > max_total {
+                return Err("ZIP uncompressed total exceeds limit".to_string());
+            }
         }
         install_from(&stage, root)
     })();
-    let _ = std::fs::remove_dir_all(&stage);
+    remove_owned_dir(&stage);
     result
 }
 
@@ -527,8 +664,14 @@ pub fn cleanup_stale_staging(root: &Path) {
     if let Ok(rd) = std::fs::read_dir(root) {
         for e in rd.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
-            if name.starts_with(".staging-") && e.path().is_dir() {
-                let _ = std::fs::remove_dir_all(e.path());
+            // Only real directories (DirEntry::file_type does not follow
+            // links): symlinks/reparse points are left untouched (F1).
+            let is_real_dir = e
+                .file_type()
+                .map(|t| t.is_dir() && !t.is_symlink())
+                .unwrap_or(false);
+            if name.starts_with(".staging-") && is_real_dir {
+                remove_owned_dir(&e.path());
             }
         }
     }
@@ -711,10 +854,8 @@ pub fn install_from(src: &Path, root: &Path) -> Result<InstallReport, String> {
         return Err(format!("SDK version {} is already installed", version));
     }
     std::fs::create_dir_all(&versions_dir).map_err(|e| e.to_string())?;
-    let staging = root.join(format!(".staging-{}-{}", std::process::id(), version));
-    if staging.exists() {
-        let _ = std::fs::remove_dir_all(&staging);
-    }
+    // Exclusive GUID staging (F1): never pre-delete a predicted path.
+    let staging = create_staging_dir(root, &format!("staging-{version}"))?;
     let staged = (|| -> Result<(), String> {
         copy_tree(src, &staging)?;
         if !staging.join(&bin_rel).is_file() {
@@ -742,8 +883,8 @@ pub fn install_from(src: &Path, root: &Path) -> Result<InstallReport, String> {
         Ok(())
     })();
     if let Err(e) = staged {
-        let _ = std::fs::remove_dir_all(&staging);
-        let _ = std::fs::remove_dir_all(&dest);
+        remove_owned_dir(&staging);
+        remove_owned_dir(&dest);
         return Err(e);
     }
     crash_point("before-activate");
@@ -1139,6 +1280,218 @@ mod tests {
             let err = install_from(&sdk, &root).unwrap_err();
             assert!(err.contains("special file"), "{}", err);
             assert!(list_versions(&root).is_empty());
+        }
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    fn make_zip_bytes(files: &[(&str, &[u8])]) -> Vec<u8> {
+        use std::io::Write;
+        let mut zw = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        let opts = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated);
+        for (name, data) in files {
+            zw.start_file(*name, opts).unwrap();
+            zw.write_all(data).unwrap();
+        }
+        zw.finish().unwrap().into_inner()
+    }
+
+    fn sha_hex(data: &[u8]) -> String {
+        let mut h = Sha256::new();
+        h.update(data);
+        format!("{:x}", h.finalize())
+    }
+
+    fn valid_sdk_zip() -> Vec<u8> {
+        let bin = b"fake-quand-binary".to_vec();
+        let manifest = format!(
+            "{{\"name\":\"quand-sdk\",\"cli_version\":\"9.9.9\",\"bin\":{{\"path\":\"bin/quand.exe\",\"sha256\":\"{}\"}}}}",
+            sha_hex(&bin)
+        );
+        let sums = format!(
+            "{}  bin/quand.exe\n{}  sdk-manifest.json\n{}  empty.txt\n",
+            sha_hex(&bin),
+            sha_hex(manifest.as_bytes()),
+            sha_hex(b"")
+        );
+        make_zip_bytes(&[
+            ("bin/quand.exe", &bin),
+            ("sdk-manifest.json", manifest.as_bytes()),
+            ("checksums.sha256", sums.as_bytes()),
+            ("empty.txt", b""),
+        ])
+    }
+
+    fn stage_leftovers(root: &Path) -> Vec<String> {
+        let mut v = Vec::new();
+        if let Ok(rd) = std::fs::read_dir(root) {
+            for e in rd.flatten() {
+                let n = e.file_name().to_string_lossy().into_owned();
+                if n.starts_with(".zipstage-") || n.starts_with(".staging-") {
+                    v.push(n);
+                }
+            }
+        }
+        v
+    }
+
+    #[test]
+    fn zip_streaming_valid_zip_with_zero_byte_entry_installs_and_cleans_up() {
+        let base = tmpdir("zipvalid");
+        let root = base.join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        let rep = install_from_zip_limited(&valid_sdk_zip(), &root, 1 << 20).unwrap();
+        assert_eq!(rep.version, "9.9.9");
+        assert!(
+            stage_leftovers(&root).is_empty(),
+            "stage dir leaked: {:?}",
+            stage_leftovers(&root)
+        );
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn zip_lying_header_rejected_and_cleaned() {
+        let base = tmpdir("ziplying");
+        let root = base.join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        let mut bytes = make_zip_bytes(&[("bin/quand.exe", &vec![0u8; 100_000])]);
+        // Patch central-directory uncompressed size to 10 (lying header).
+        let pos = bytes
+            .windows(4)
+            .position(|w| w == b"PK\x01\x02")
+            .expect("central directory present");
+        bytes[pos + 24..pos + 28].copy_from_slice(&10u32.to_le_bytes());
+        let err = install_from_zip_limited(&bytes, &root, 1 << 20).unwrap_err();
+        assert!(
+            err.contains("larger") || err.contains("size mismatch") || err.contains("exceeds"),
+            "unexpected error: {err}"
+        );
+        assert!(
+            stage_leftovers(&root).is_empty(),
+            "stage dir leaked after lying-header rejection"
+        );
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn zip_aggregate_and_entry_limits_enforced_with_small_limit() {
+        let base = tmpdir("ziplimit");
+        let root = base.join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        // Two 800-byte entries exceed a 1024-byte aggregate budget.
+        let big = vec![b'x'; 800];
+        let bytes = make_zip_bytes(&[("a.bin", &big), ("b.bin", &big)]);
+        let err = install_from_zip_limited(&bytes, &root, 1024).unwrap_err();
+        assert!(err.contains("exceeds"), "unexpected error: {err}");
+        assert!(stage_leftovers(&root).is_empty());
+        // Single oversize entry vs tiny budget.
+        let bytes2 = make_zip_bytes(&[("a.bin", &vec![b'y'; 5000])]);
+        let err2 = install_from_zip_limited(&bytes2, &root, 1024).unwrap_err();
+        assert!(err2.contains("exceeds"), "unexpected error: {err2}");
+        assert!(stage_leftovers(&root).is_empty());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn staging_dirs_are_unique_and_exclusive() {
+        let base = tmpdir("stageuniq");
+        let root = base.join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        let a = create_staging_dir(&root, "zipstage").unwrap();
+        let b = create_staging_dir(&root, "zipstage").unwrap();
+        assert_ne!(a, b);
+        assert!(a.is_dir() && b.is_dir());
+        remove_owned_dir(&a);
+        assert!(
+            !a.exists() && b.exists(),
+            "cleanup must only remove its own dir"
+        );
+        remove_owned_dir(&b);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn staging_token_is_128bit_hex_and_varies() {
+        let a = staging_token().unwrap();
+        let b = staging_token().unwrap();
+        assert_eq!(a.len(), 32, "token must encode 16 bytes as 32 hex chars");
+        assert!(a
+            .chars()
+            .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()));
+        assert_ne!(a, b, "successive tokens must differ (fresh OS randomness)");
+    }
+
+    #[test]
+    fn staging_token_encoding_from_fixed_bytes() {
+        let tok = staging_token_from(|buf| {
+            buf.copy_from_slice(&[0xabu8; 16]);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(tok, "ab".repeat(16));
+    }
+
+    #[test]
+    fn staging_token_fails_closed_when_rng_fails() {
+        let err = staging_token_from(|_| Err("simulated rng failure".to_string())).unwrap_err();
+        assert!(err.contains("fail-closed"), "unexpected error: {err}");
+        assert!(err.contains("simulated rng failure"), "cause lost: {err}");
+    }
+
+    #[test]
+    fn staging_tokens_unique_under_concurrency() {
+        let handles: Vec<_> = (0..8)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    (0..16)
+                        .map(|_| staging_token().unwrap())
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        let mut all = std::collections::HashSet::new();
+        for h in handles {
+            for tok in h.join().unwrap() {
+                assert!(all.insert(tok), "duplicate token under concurrency");
+            }
+        }
+        assert_eq!(all.len(), 128);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn staging_cleanup_refuses_junction_and_stale_cleanup_ignores_it() {
+        let base = tmpdir("stagejunction");
+        let victim = base.join("victim");
+        std::fs::create_dir_all(&victim).unwrap();
+        std::fs::write(victim.join("precious.txt"), "keep").unwrap();
+        let link = base.join("root").join(".staging-evil");
+        std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+        let made = std::process::Command::new("cmd")
+            .args([
+                "/c",
+                "mklink",
+                "/J",
+                link.to_str().unwrap(),
+                victim.to_str().unwrap(),
+            ])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false);
+        if made {
+            remove_owned_dir(&link);
+            assert!(
+                victim.join("precious.txt").exists(),
+                "junction target must survive owned cleanup"
+            );
+            cleanup_stale_staging(link.parent().unwrap());
+            assert!(
+                victim.join("precious.txt").exists(),
+                "stale cleanup must refuse reparse staging entries"
+            );
         }
         let _ = std::fs::remove_dir_all(&base);
     }

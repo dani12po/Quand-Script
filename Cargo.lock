@@ -725,6 +725,7 @@ dependencies = [
  "cranelift-native",
  "cranelift-object",
  "ed25519-dalek",
+ "getrandom",
  "ml-kem",
  "sha2 0.10.9",
  "ureq",
