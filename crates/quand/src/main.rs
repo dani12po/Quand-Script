@@ -49,6 +49,7 @@ fn usage() {
     eprintln!("  quand install --url <base-url>    install SDK from official release endpoint");
     eprintln!("  quand list                        list installed SDK versions");
     eprintln!("  quand use <version>               select active SDK version");
+    eprintln!("  quand rollback                    switch back to the most recently installed previous version");
     eprintln!(
         "  quand update [--from <sdk-dir>]   install newer SDK (local package or --url endpoint)"
     );
@@ -712,18 +713,8 @@ fn main() {
             };
             if args.len() == 4 && args[2] == "--from-zip" {
                 let root = installer::default_root();
-                let bytes = match std::fs::read(&args[3]) {
-                    Ok(b) => b,
-                    Err(e) => {
-                        eprintln!(
-                            "quand install: error[E004]: cannot read ZIP '{}': {}",
-                            args[3], e
-                        );
-                        exit(1);
-                    }
-                };
                 eprintln!("warning: installing unsigned local ZIP package (integrity checksums verified; authenticity NOT verified)");
-                match installer::install_from_zip_bytes(&bytes, &root) {
+                match installer::install_from_zip_file(Path::new(&args[3]), &root) {
                     Ok(rep) => {
                         println!("installed SDK {} -> {}", rep.version, rep.dir.display());
                         println!("active version: {}", rep.version);
@@ -809,6 +800,23 @@ fn main() {
                 Ok(()) => println!("active version: {}", args[2]),
                 Err(e) => {
                     eprintln!("quand use: error: {}", e);
+                    exit(1);
+                }
+            }
+        }
+        "rollback" => {
+            if args.len() != 2 {
+                usage();
+                exit(2);
+            }
+            let root = installer::default_root();
+            match installer::rollback(&root) {
+                Ok(rep) => {
+                    println!("rolled back: {} -> {}", rep.from, rep.to);
+                    println!("active version: {}", rep.to);
+                }
+                Err(e) => {
+                    eprintln!("quand rollback: error: {}", e);
                     exit(1);
                 }
             }

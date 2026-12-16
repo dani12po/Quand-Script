@@ -75,6 +75,7 @@ quand sdk verify <sdk-dir>
 quand install --from <sdk-dir>
 quand doctor
 quand list
+quand rollback                     # switch back to the previous installed version
 ```
 
 Signed one-command installation (`quand install` / `quand update` against the

@@ -336,7 +336,22 @@ pub fn install_from_url(
 /// entry count, per-file and total uncompressed size, duplicate paths,
 /// absolute/`..` paths, and symlink entries are all rejected.
 pub fn install_from_zip_bytes(bytes: &[u8], root: &Path) -> Result<InstallReport, String> {
-    install_from_zip_limited(bytes, root, MAX_ZIP_TOTAL)
+    let archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))
+        .map_err(|e| format!("invalid ZIP archive: {}", e))?;
+    install_from_zip_archive(archive, root, MAX_ZIP_TOTAL)
+}
+
+/// Install an SDK package from a ZIP **file** (preferred CLI path, P1):
+/// the archive is parsed from a seekable file handle and entries stream
+/// to staging — the compressed archive is never loaded into memory.
+/// No compressed-size cap is imposed here (legitimate packages are small,
+/// and decompressed output is bounded by actual-byte accounting); the
+/// caller-supplied path must already exist as a regular file.
+pub fn install_from_zip_file(path: &Path, root: &Path) -> Result<InstallReport, String> {
+    let file = std::fs::File::open(path)
+        .map_err(|e| format!("cannot read ZIP '{}': {}", path.display(), e))?;
+    let archive = zip::ZipArchive::new(file).map_err(|e| format!("invalid ZIP archive: {}", e))?;
+    install_from_zip_archive(archive, root, MAX_ZIP_TOTAL)
 }
 
 pub(crate) const MAX_ZIP_TOTAL: u64 = 1024 * 1024 * 1024;
@@ -349,14 +364,23 @@ pub(crate) const MAX_ZIP_TOTAL: u64 = 1024 * 1024 * 1024;
 /// past the budget, and a size mismatch between declared and actual is a
 /// hard error. CRC validation by the ZIP reader still runs to EOF on the
 /// success path.
+#[cfg(test)]
 fn install_from_zip_limited(
     bytes: &[u8],
     root: &Path,
     max_total: u64,
 ) -> Result<InstallReport, String> {
-    const MAX_ENTRIES: usize = 10_000;
-    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))
+    let archive = zip::ZipArchive::new(std::io::Cursor::new(bytes))
         .map_err(|e| format!("invalid ZIP archive: {}", e))?;
+    install_from_zip_archive(archive, root, max_total)
+}
+
+fn install_from_zip_archive<R: std::io::Read + std::io::Seek>(
+    mut archive: zip::ZipArchive<R>,
+    root: &Path,
+    max_total: u64,
+) -> Result<InstallReport, String> {
+    const MAX_ENTRIES: usize = 10_000;
     if archive.len() > MAX_ENTRIES {
         return Err(format!(
             "ZIP archive has too many entries (maximum {})",
@@ -926,6 +950,89 @@ pub fn use_version(root: &Path, version: &str) -> Result<(), String> {
     write_active(root, version)
 }
 
+#[derive(Debug)]
+pub struct RollbackReport {
+    pub from: String,
+    pub to: String,
+}
+
+/// A version directory is an eligible rollback target only when it is a
+/// complete, checksum-valid installation: manifest parses and matches the
+/// directory name, the declared binary exists, and `verify_checksums`
+/// passes. Incomplete/corrupt directories are never selected.
+fn is_complete_installation(dir: &Path) -> bool {
+    let Ok(text) = std::fs::read_to_string(dir.join("sdk-manifest.json")) else {
+        return false;
+    };
+    let Some(cli_version) = manifest_cli_version(&text) else {
+        return false;
+    };
+    let dir_name = dir.file_name().unwrap_or_default().to_string_lossy();
+    if cli_version != dir_name {
+        return false;
+    }
+    let bin_rel = match validate_rel_path(
+        &json_string(&text, "path").unwrap_or_else(|| "bin/quand.exe".to_string()),
+    ) {
+        Ok(p) => p,
+        Err(_) => return false,
+    };
+    if !dir.join(&bin_rel).is_file() {
+        return false;
+    }
+    verify_checksums(dir).is_ok()
+}
+
+/// Most recently installed eligible version other than `active`, by version
+/// directory modification time (install completion time), with version name
+/// as deterministic tie-break. No install history is fabricated: directory
+/// mtime is the only recency signal the architecture records.
+fn previous_eligible_version(root: &Path, active: &str) -> Option<String> {
+    let versions_dir = root.join("versions");
+    let mut best: Option<(std::time::SystemTime, String)> = None;
+    for v in list_versions(root) {
+        if v == active || validate_version(&v).is_err() {
+            continue;
+        }
+        let dir = versions_dir.join(&v);
+        if is_symlink_or_reparse(&dir) || !is_complete_installation(&dir) {
+            continue;
+        }
+        let mtime = std::fs::metadata(&dir)
+            .and_then(|m| m.modified())
+            .unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+        let candidate = (mtime, v);
+        if best.as_ref().map(|b| candidate > *b).unwrap_or(true) {
+            best = Some(candidate);
+        }
+    }
+    best.map(|(_, v)| v)
+}
+
+/// Switch the active SDK to the most recently installed eligible previous
+/// version, reusing the existing locked, transactional activation path
+/// (`use_version`). Local and offline: no downloads, no credentials, no
+/// deletion of any version. On any failure the active version is unchanged.
+pub fn rollback(root: &Path) -> Result<RollbackReport, String> {
+    let from = active_version(root).ok_or_else(|| {
+        "no active SDK version installed; install one first (quand install --from <sdk-dir>)"
+            .to_string()
+    })?;
+    let to = previous_eligible_version(root, &from).ok_or_else(|| {
+        format!(
+            "no previous installed version to roll back to (active: {from}); \
+             install an earlier SDK with quand install --from <sdk-dir>"
+        )
+    })?;
+    use_version(root, &to)?;
+    match active_version(root) {
+        Some(v) if v == to => Ok(RollbackReport { from, to }),
+        other => Err(format!(
+            "rollback verification failed: active version is {other:?}, expected {to}"
+        )),
+    }
+}
+
 /// Remove exactly `versions/<version>` under the install root.
 /// Refuses traversal-y names; never touches anything outside the root,
 /// other versions, or unrelated user files.
@@ -1351,6 +1458,97 @@ mod tests {
     }
 
     #[test]
+    fn zip_file_valid_installs_and_cleans_up() {
+        let base = tmpdir("zipfilevalid");
+        let root = base.join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        let zip_path = base.join("sdk.zip");
+        std::fs::write(&zip_path, valid_sdk_zip()).unwrap();
+        let rep = install_from_zip_file(&zip_path, &root).unwrap();
+        assert_eq!(rep.version, "9.9.9");
+        assert!(stage_leftovers(&root).is_empty());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn zip_file_lying_header_and_truncated_rejected_and_cleaned() {
+        let base = tmpdir("zipfilebad");
+        let root = base.join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        // Lying header: declared 10, actual 100_000.
+        let mut bytes = make_zip_bytes(&[("bin/quand.exe", &vec![0u8; 100_000])]);
+        let pos = bytes
+            .windows(4)
+            .position(|w| w == b"PK\x01\x02")
+            .expect("central directory present");
+        bytes[pos + 24..pos + 28].copy_from_slice(&10u32.to_le_bytes());
+        let lying = base.join("lying.zip");
+        std::fs::write(&lying, &bytes).unwrap();
+        let err = install_from_zip_file(&lying, &root).unwrap_err();
+        assert!(
+            err.contains("larger") || err.contains("size mismatch") || err.contains("exceeds"),
+            "unexpected error: {err}"
+        );
+        assert!(
+            stage_leftovers(&root).is_empty(),
+            "stage leaked after lying header"
+        );
+        // Truncated archive.
+        let trunc = base.join("trunc.zip");
+        let valid = valid_sdk_zip();
+        std::fs::write(&trunc, &valid[..valid.len() / 2]).unwrap();
+        let err = install_from_zip_file(&trunc, &root).unwrap_err();
+        assert!(!err.is_empty());
+        assert!(
+            stage_leftovers(&root).is_empty(),
+            "stage leaked after truncation"
+        );
+        assert!(list_versions(&root).is_empty());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn zip_file_large_entry_streams_without_full_buffering() {
+        // 5 MiB of zeros compresses to a few KiB; extraction streams it to
+        // disk (bounded copy buffer) and installs it as an extra payload file.
+        let base = tmpdir("zipfilestream");
+        let root = base.join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        let bin = b"fake-quand-binary".to_vec();
+        let manifest = format!(
+            "{{\"name\":\"quand-sdk\",\"cli_version\":\"9.9.9\",\"bin\":{{\"path\":\"bin/quand.exe\",\"sha256\":\"{}\"}}}}",
+            sha_hex(&bin)
+        );
+        let big = vec![0u8; 5 * 1024 * 1024];
+        let sums = format!(
+            "{}  bin/quand.exe\n{}  sdk-manifest.json\n{}  big.bin\n",
+            sha_hex(&bin),
+            sha_hex(manifest.as_bytes()),
+            sha_hex(&big)
+        );
+        let bytes = make_zip_bytes(&[
+            ("bin/quand.exe", &bin),
+            ("sdk-manifest.json", manifest.as_bytes()),
+            ("checksums.sha256", sums.as_bytes()),
+            ("big.bin", &big),
+        ]);
+        let zip_path = base.join("big.zip");
+        std::fs::write(&zip_path, &bytes).unwrap();
+        assert!(
+            bytes.len() < 64 * 1024,
+            "fixture should stay compressed-small"
+        );
+        let rep = install_from_zip_file(&zip_path, &root).unwrap();
+        let installed_big = rep.dir.join("big.bin");
+        assert_eq!(
+            std::fs::metadata(&installed_big).unwrap().len(),
+            big.len() as u64
+        );
+        assert!(stage_leftovers(&root).is_empty());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
     fn zip_lying_header_rejected_and_cleaned() {
         let base = tmpdir("ziplying");
         let root = base.join("root");
@@ -1493,6 +1691,74 @@ mod tests {
                 "stale cleanup must refuse reparse staging entries"
             );
         }
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    fn install_version(base: &Path, root: &Path, version: &str) {
+        let sdk = make_fake_sdk(base, version, false);
+        install_from(&sdk, root).unwrap();
+        // Ensure directory mtimes are strictly ordered for recency selection.
+        std::thread::sleep(std::time::Duration::from_millis(15));
+    }
+
+    #[test]
+    fn rollback_switches_to_previous_and_back() {
+        let base = tmpdir("rollback");
+        let root = base.join("root");
+        install_version(&base, &root, "1.0.0");
+        install_version(&base, &root, "2.0.0");
+        assert_eq!(active_version(&root).as_deref(), Some("2.0.0"));
+        let rep = rollback(&root).unwrap();
+        assert_eq!(rep.from, "2.0.0");
+        assert_eq!(rep.to, "1.0.0");
+        assert_eq!(active_version(&root).as_deref(), Some("1.0.0"));
+        // Deterministic: rolling back again returns to the most recent other.
+        let rep2 = rollback(&root).unwrap();
+        assert_eq!(rep2.from, "1.0.0");
+        assert_eq!(rep2.to, "2.0.0");
+        assert!(root.join("versions").join("1.0.0").is_dir());
+        assert!(root.join("versions").join("2.0.0").is_dir());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn rollback_without_previous_version_fails_and_preserves_active() {
+        let base = tmpdir("rollback-none");
+        let root = base.join("root");
+        install_version(&base, &root, "1.0.0");
+        let err = rollback(&root).unwrap_err();
+        assert!(err.contains("no previous installed version"), "{err}");
+        assert_eq!(active_version(&root).as_deref(), Some("1.0.0"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn rollback_skips_incomplete_newer_version() {
+        let base = tmpdir("rollback-incomplete");
+        let root = base.join("root");
+        install_version(&base, &root, "0.9.0");
+        install_version(&base, &root, "1.0.0");
+        // Newer but incomplete: directory without a valid installation.
+        let bogus = root.join("versions").join("9.9.9");
+        std::fs::create_dir_all(&bogus).unwrap();
+        std::fs::write(bogus.join("sdk-manifest.json"), "{}").unwrap();
+        let rep = rollback(&root).unwrap();
+        assert_eq!(rep.to, "0.9.0", "incomplete newer dir must be skipped");
+        assert_eq!(active_version(&root).as_deref(), Some("0.9.0"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn rollback_lock_contention_preserves_active_version() {
+        let base = tmpdir("rollback-lock");
+        let root = base.join("root");
+        install_version(&base, &root, "1.0.0");
+        install_version(&base, &root, "2.0.0");
+        let lock = acquire_lock(&root).unwrap();
+        let err = rollback(&root).unwrap_err();
+        assert!(!err.is_empty());
+        drop(lock);
+        assert_eq!(active_version(&root).as_deref(), Some("2.0.0"));
         let _ = std::fs::remove_dir_all(&base);
     }
 }

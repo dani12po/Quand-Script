@@ -61,4 +61,7 @@ quand update --from <newer-sdk-dir>   # offline update (unsigned warning applies
 quand update --url <base-url>         # signed official update
 quand update --check                  # show active version + channel status
 quand uninstall <version>             # remove a version; reinstall to recover
+quand rollback                        # switch active version back to the most
+                                      # recently installed previous version (local,
+                                      # offline; keeps the current version installed)
 ```

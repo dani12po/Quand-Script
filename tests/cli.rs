@@ -2437,6 +2437,137 @@ fn sbom_generator_produces_valid_cyclonedx_without_local_paths() {
 }
 
 #[test]
+fn rollback_command_switches_and_fails_closed_without_previous() {
+    let base = std::env::temp_dir().join(format!("quand-rollback-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let root = base.join("home");
+    // No active version at all: clear nonzero error, no state created.
+    let out = quand_env(&["rollback"], &root, None);
+    assert!(
+        !out.status.success(),
+        "rollback with nothing installed must fail"
+    );
+    let err = String::from_utf8_lossy(&out.stderr).to_string();
+    assert!(err.contains("no active SDK version"), "{err}");
+    // Install 0.2.0 then 0.3.0; active becomes 0.3.0.
+    let sdk_old = make_fake_sdk(&base, "0.2.0");
+    let out = quand_env(
+        &["install", "--from", sdk_old.to_str().unwrap()],
+        &root,
+        None,
+    );
+    assert!(
+        out.status.success(),
+        "install 0.2.0: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    std::thread::sleep(std::time::Duration::from_millis(15));
+    let sdk_new = make_fake_sdk(&base, "0.3.0");
+    let out = quand_env(
+        &["install", "--from", sdk_new.to_str().unwrap()],
+        &root,
+        None,
+    );
+    assert!(
+        out.status.success(),
+        "install 0.3.0: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    // Rollback switches to previous and reports both versions.
+    let out = quand_env(&["rollback"], &root, None);
+    assert!(
+        out.status.success(),
+        "rollback failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+    assert!(stdout.contains("rolled back: 0.3.0 -> 0.2.0"), "{stdout}");
+    let active = std::fs::read_to_string(root.join("active.txt")).unwrap();
+    assert_eq!(active.trim(), "0.2.0");
+    // Single-version home: fresh root, one install, rollback must fail closed.
+    let root2 = base.join("home2");
+    let sdk_one = make_fake_sdk(&base, "0.2.0");
+    let out = quand_env(
+        &["install", "--from", sdk_one.to_str().unwrap()],
+        &root2,
+        None,
+    );
+    assert!(out.status.success());
+    let out = quand_env(&["rollback"], &root2, None);
+    assert!(
+        !out.status.success(),
+        "rollback with only one version must fail"
+    );
+    let err = String::from_utf8_lossy(&out.stderr).to_string();
+    assert!(err.contains("no previous installed version"), "{err}");
+    let active2 = std::fs::read_to_string(root2.join("active.txt")).unwrap();
+    assert_eq!(
+        active2.trim(),
+        "0.2.0",
+        "failed rollback must preserve active"
+    );
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn cli_from_zip_lying_header_preserves_active_version() {
+    let base = std::env::temp_dir().join(format!("quand-zipfile-cli-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(&base).unwrap();
+    let root = base.join("home");
+    // Install a valid SDK first so there is an active version to preserve.
+    let sdk = make_fake_sdk(&base, "0.2.0");
+    let out = quand_env(&["install", "--from", sdk.to_str().unwrap()], &root, None);
+    assert!(
+        out.status.success(),
+        "setup install failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    // Craft a lying-header ZIP (declared 10, actual 200_000 zero bytes).
+    use std::io::Write;
+    let zip_path = base.join("lying.zip");
+    {
+        let f = std::fs::File::create(&zip_path).unwrap();
+        let mut zw = zip::ZipWriter::new(f);
+        let opts = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated);
+        zw.start_file("bin/quand.exe", opts).unwrap();
+        zw.write_all(&vec![0u8; 200_000]).unwrap();
+        zw.finish().unwrap();
+    }
+    let mut bytes = std::fs::read(&zip_path).unwrap();
+    let pos = bytes
+        .windows(4)
+        .position(|w| w == b"PK\x01\x02")
+        .expect("central directory present");
+    bytes[pos + 24..pos + 28].copy_from_slice(&10u32.to_le_bytes());
+    std::fs::write(&zip_path, &bytes).unwrap();
+    let out = quand_env(
+        &["install", "--from-zip", zip_path.to_str().unwrap()],
+        &root,
+        None,
+    );
+    assert!(!out.status.success(), "lying-header ZIP must be rejected");
+    let active = std::fs::read_to_string(root.join("active.txt")).unwrap();
+    assert_eq!(
+        active.trim(),
+        "0.2.0",
+        "failed ZIP install must preserve active version"
+    );
+    let leftovers: Vec<_> = std::fs::read_dir(&root)
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| n.starts_with(".zipstage-") || n.starts_with(".staging-"))
+        .collect();
+    assert!(
+        leftovers.is_empty(),
+        "staging directories leaked: {leftovers:?}"
+    );
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
 fn crash_during_install_recovers_to_previous_active() {
     let base = std::env::temp_dir().join(format!("quand-crash-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
